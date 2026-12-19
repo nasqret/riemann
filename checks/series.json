@@ -1,0 +1,8 @@
+{
+  "challenge_module": "SeriesChallenge",
+  "solution_module": "FromSeries",
+  "theorem_names": ["FromSeries.continuation", "FromSeries.onLine"],
+  "definition_names": ["FromSeries.Continues"],
+  "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"],
+  "enable_nanoda": true
+}

@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>I don't trust anyone · The Riemann hypothesis</title>
+<meta name="description" content="Follow the Riemann zeta function from a sum to analytic continuation, inspect Lean's actual statement and reproduce the published kernel checks.">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="site/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="site/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="site/style.css">
+<script defer src="site/vendor/katex/katex.min.js"></script>
+<script defer src="site/source.js"></script>
+<script defer src="site/surface.js"></script>
+<script defer src="site/page.js"></script>
+</head>
+<body id="top">
+<svg class="icons" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+<symbol id="down" viewBox="0 0 24 24"><path d="M12 3v17m-7-7 7 7 7-7"/></symbol>
+<symbol id="go" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></symbol>
+<symbol id="code" viewBox="0 0 24 24"><path d="m6 7-5 5 5 5M18 7l5 5-5 5M15 3 9 21"/></symbol>
+<symbol id="save" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></symbol>
+<symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V3H3v12h2"/></symbol>
+<symbol id="turn" viewBox="0 0 24 24"><path d="M4 10a8.3 8.3 0 1 1 1 7M4 4v6h6"/></symbol>
+<symbol id="spin" viewBox="0 0 24 24"><path d="M6 17c-3-1-5-3-5-5 0-3 5-5 11-5s11 2 11 5-5 5-11 5m3-3-3 3 3 3M12 2v9"/></symbol>
+</svg>
+<header><div class="wrap head">
+<a class="brand" href="#top"><img src="site/mark.svg" alt="" width="34" height="39">Zeta Audit</a>
+<nav aria-label="Main"><a href="#proof">The proof</a><a href="#lean">Lean explorer</a><a href="#kernels">Kernel checks</a><a class="auditNav" href="kernels.html">Kernel audit ↗</a></nav>
+<a href="#reproduce" class="button outline">Reproduce <svg><use href="#down"/></svg></a>
+</div></header>
+<main>
+<section class="wrap hero" aria-labelledby="headline">
+<div class="intro">
+<div class="eyebrow"><i></i>The Riemann hypothesis</div>
+<h1 id="headline">I don't trust<br> <em>anyone</em></h1>
+<p>How do you know the theorem proved in Lean is the Riemann hypothesis you learned? Start with one infinite sum, then see exactly what six kernel checks establish.</p>
+<div class="actions"><a href="#proof" class="button blue">Follow the proof <svg><use href="#down"/></svg></a><a class="sourceLink" href="#lean"><svg><use href="#code"/></svg>Explore Lean</a></div>
+</div>
+<figure class="graph">
+<canvas id="surface" width="1200" height="920" tabindex="0" role="img" aria-label="Height represents the magnitude of the zeta function. The peak marks its pole at one. Drag or press the left and right arrows to rotate, Home to reset."></canvas>
+<figcaption><span class="caption"><b>Fig. 01</b><span>Magnitude of <em>ζ(s)</em></span></span><span class="rotate"><svg><use href="#spin"/></svg>Drag to rotate</span><button class="reset" title="Reset plot" aria-label="Reset plot"><svg><use href="#turn"/></svg></button></figcaption>
+</figure>
+</section>
+<div class="wrap">
+<a class="strip" href="#kernels" aria-label="See MIT's six kernel checks for the compact proof">
+<span class="record"><strong>6/6 accepted</strong><small>MIT · Compact export</small></span>
+<span class="statuses"><span>Lean default</span><span>Lean paranoid</span><span>nanoda</span><span>lean4lean</span><span>con-leche</span><span>con-ron</span></span>
+<svg><use href="#down"/></svg>
+</a></div>
+<noscript><p class="wrap">Enable local JavaScript for the graph, typeset equations and annotated source. You can also <a href="EQUIVALENCE.md">read the complete derivation</a> and <a href="FromSeries.lean">open the Lean source</a>.</p></noscript>
+<section class="wrap chapter" id="proof">
+<aside><div class="eyebrow"><i></i>01 / The proof</div><div class="toc"><a href="#sum">The familiar sum</a><a href="#unique">One continuation</a><a href="#hasse">The explicit formula</a><a href="#agree">Agreement</a><a href="#zeros">The zeros</a></div></aside>
+<div class="reading">
+<article id="sum">
+<h2>Start with a sum.</h2>
+<p class="lead">Take the positive whole numbers, raise each to the same power, take the reciprocals and add.</p>
+<div class="math display">\zeta(s)=1+\frac{1}{2^s}+\frac{1}{3^s}+\frac{1}{4^s}+\cdots</div>
+<p>At <span class="math">s=2</span> you get the sum of the reciprocal squares. Try adding more terms. Then switch to 1, where even a very slow increase never stops.</p>
+<div class="experiment">
+<div class="switch" id="sample"><button aria-pressed="true" data-s="2">s = 2</button><button aria-pressed="false" data-s="1">s = 1</button><button aria-pressed="false" data-s="0">s = 0</button></div>
+<div class="sumline"><div><span class="label">Partial sum</span><output id="result" for="terms">1.549768</output></div><div class="goal"><span class="label">Limit</span><span id="limit">π²/6 ≈ 1.644934</span></div></div>
+<label for="terms"><span id="count">10 terms</span><span>10,000</span></label>
+<input type="range" min="0" max="400" value="100" step="1" id="terms">
+<p id="behavior" aria-live="polite"></p>
+</div>
+<p>For a complex exponent <span class="math">s=x+iy</span>, the horizontal coordinate <span class="math">x</span> is its real part. Since <span class="math">m^{-s}=e^{-s\log m}</span>, its size is <span class="math">m^{-x}</span>. The sum converges absolutely for <span class="math">x&gt;1</span>. This is a <strong>Dirichlet series</strong>.</p>
+<details><summary>Why is this an analytic function?</summary><div>
+<p>Analytic means that near each point the function is given by a convergent power series. On a compact subset of <span class="math">\Re s&gt;1</span> we have <span class="math">\Re s\ge1+\delta</span> for some <span class="math">\delta&gt;0</span>. Every term is entire and bounded there by <span class="math">m^{-1-\delta}</span>. These bounds sum by the integral test. The Weierstrass M-test gives local uniform convergence, so the sum is holomorphic, hence analytic.</p>
+</div></details>
+</article>
+<article id="unique">
+<h2>Can two extensions disagree?</h2>
+<p class="lead">Only if we drop a rule. The extension must remain analytic everywhere except at 1.</p>
+<p>Think of a chain of overlapping disks. The values in one disk fix the values in the next. You can get from 2 to any point of the plane except 1 by going around that missing point. So if a continuation exists, there can only be one.</p>
+<details><summary>Prove uniqueness by the identity theorem</summary><div>
+<p>Let <span class="math">U=\mathbb C\setminus\{1\}</span>. This set is open and path connected. Join any two points by a segment, replacing a small portion by a semicircle if the segment hits 1. If analytic functions <span class="math">f,g</span> both sum the series on <span class="math">\Re s&gt;1</span>, then <span class="math">h=f-g</span> vanishes on an open disk around 2.</p>
+<p>The set of points of <span class="math">U</span> where every derivative of <span class="math">h</span>, including order zero, vanishes is closed in <span class="math">U</span> by continuity. It is also open, since the Taylor series at such a point is identically zero in a neighborhood. It contains that disk. Connectedness makes it all of <span class="math">U</span>. Thus <span class="math">f=g</span> there. Nothing forces their assigned values at 1 to agree.</p>
+</div></details>
+<p>We still owe existence. We’ll construct a formula that works on this whole domain, then prove it gives the original sum on the right.</p>
+</article>
+<article id="hasse">
+<h2>One formula beyond the boundary.</h2>
+<p>Write the numbers <span class="math">1^{1-s},2^{1-s},3^{1-s},\ldots</span> in a row. Subtract each entry’s right neighbor from it. Repeat. Label the first number in row <span class="math">n</span> as <span class="math">D_n(s)</span>, starting with row zero.</p>
+<div class="experiment differences">
+<div class="switch" id="examples"><button data-s="0" aria-pressed="true">s = 0</button><button data-s="-1" aria-pressed="false">s = −1</button><button data-s="-2" aria-pressed="false">s = −2</button><button data-s="2" aria-pressed="false">s = 2</button></div>
+<div id="triangle" aria-live="polite"></div><div id="work"></div>
+</div>
+<p>Divide each first entry by its row number plus one. Sum those contributions, then divide once by <span class="math">s-1</span>. This is <a href="https://arxiv.org/pdf/math/0506319#page=5">Hasse’s series</a>.</p>
+<div class="formula"><div class="math display">D_n(s)=\sum_{k=0}^n(-1)^k\binom nk(k+1)^{1-s}</div>
+<div class="math display">H(s)=\frac{F(s)}{s-1},\qquad F(s)=\sum_{n=0}^\infty\frac{D_n(s)}{n+1}</div></div>
+<p>At zero, the first entries are 1, −1, then zeros. So <span class="math">H(0)=(1-1/2)/(-1)=-1/2</span>. The original sum at zero is <span class="math">1+1+1+\cdots</span> and diverges. The value −½ belongs to the continuation.</p>
+<details><summary>Prove convergence on every compact set</summary><div>
+<h3>Turn differences into integrals.</h3>
+<p>Applying the difference rule repeatedly gives the displayed binomial formula by Pascal’s identity. Put <span class="math">u=1-e^{-t}</span>. For <span class="math">\Re s&gt;1</span>, use <a href="https://dlmf.nist.gov/5.2.E1">Euler’s gamma integral</a> for each power, then the binomial theorem in the finite sum.</p>
+<div class="math display">D_n(s)=\frac{1}{\Gamma(s-1)}\int_0^\infty t^{s-2}e^{-t}u^n\,dt.</div>
+<p>In fact this holds for <span class="math">\Re s&gt;1-n</span>. Near zero use <span class="math">u\le t</span>, and at infinity use exponential decay. These bounds are integrable uniformly on compact sets in this half-plane, so the integral is holomorphic there. The <a href="https://dlmf.nist.gov/5.2#i">reciprocal gamma function is entire</a>. The left side is a finite sum of entire functions, so the identity theorem extends the equality.</p>
+<h3>Bound the tail before summing.</h3>
+<p>On any compact set <span class="math">K</span>, choose <span class="math">a\le\Re s\le b</span> and an integer <span class="math">N\ge0</span> with <span class="math">a+N&gt;1</span>. The integral applies for every <span class="math">n\ge N</span>. The reciprocal gamma factor is bounded on <span class="math">K</span>.</p>
+<div class="math display">\begin{aligned}
+0&lt;t\le1:\quad &amp;\sum_{n\ge N}\frac{u^n}{n+1}\le\frac{u^N}{1-u}\le e\,t^N,\\
+t\ge1:\quad &amp;\sum_{n\ge0}\frac{u^n}{n+1}=\frac{-\log(1-u)}{u}=\frac t u\le\frac t{1-e^{-1}}.
+\end{aligned}</div>
+<p>Multiply by bounds for <span class="math">|t^{s-2}e^{-t}|</span>. Up to a constant the integrands are bounded by <span class="math">t^{a+N-2}</span> at zero and <span class="math">t^{b-1}e^{-t}</span> at infinity. Both integrate. Summing these nonnegative majorants therefore yields</p>
+<div class="math display">\sum_{n\ge N}\frac{\sup_{s\in K}|D_n(s)|}{n+1}&lt;\infty.</div>
+<p>The finitely many earlier rows are entire. So <span class="math">F</span> is entire and <span class="math">H</span> is analytic off 1. At 1, the starting row is constant, all differences vanish and <span class="math">F(1)=1</span>. Thus <span class="math">H</span> has a simple pole of residue 1. The proof sums each finite row first. It never rearranges the individual signed terms across rows.</p>
+</div></details>
+</article>
+<article id="agree">
+<h2>Back to the original series.</h2>
+<p class="lead">At 2 the rows begin with 1, ½, ⅓, … . Multiplying by the row weights gives the reciprocal squares again, term for term.</p>
+<p>Indeed, <span class="math">1/(k+1)=\int_0^1 x^k\,dx</span>, so the binomial formula gives <span class="math">D_n(2)=\int_0^1(1-x)^n\,dx=1/(n+1)</span>. For other points we compare the full sums.</p>
+<details><summary>Prove equality for every Re(s) &gt; 1</summary><div>
+<p>In this half-plane we can use the preceding bounds starting at <span class="math">N=0</span>. Thus the integral and outer sum can be interchanged absolutely. Summing the powers of <span class="math">u</span> contributes <span class="math">t/u</span>, leaving</p>
+<div class="math display">F(s)=\frac{1}{\Gamma(s-1)}\int_0^\infty \frac{t^{s-1}}{e^t-1}\,dt.</div>
+<p>Expand <span class="math">1/(e^t-1)=\sum_{m\ge1}e^{-mt}</span>. The sum of the absolute integrals is <span class="math">\Gamma(\Re s)\sum_{m\ge1}m^{-\Re s}&lt;\infty</span>, justifying another interchange. Substituting <span class="math">v=mt</span> in each integral and using <a href="https://dlmf.nist.gov/5.5.E1">the gamma recurrence</a> gives</p>
+<div class="math display">F(s)=\frac{\Gamma(s)}{\Gamma(s-1)}\sum_{m\ge1}m^{-s}=(s-1)\sum_{m\ge1}m^{-s}.</div>
+<p>Divide by <span class="math">s-1</span>. This proves agreement on the entire right half-plane, which establishes existence. By uniqueness, this explicit series gives the continuation at every <span class="math">s\ne 1</span>.</p>
+</div></details>
+<p>Mathlib constructs ζ using different ingredients. Its <a href="https://github.com/leanprover-community/mathlib4/blob/56a005855ea17e0b0958f73ec801ae140b0a1679/Mathlib/NumberTheory/LSeries/RiemannZeta.lean#L139-L148">analyticity theorem</a> and <a href="https://github.com/leanprover-community/mathlib4/blob/56a005855ea17e0b0958f73ec801ae140b0a1679/Mathlib/NumberTheory/LSeries/RiemannZeta.lean#L189-L229">series theorem</a> satisfy those same two conditions. Uniqueness now gives the link we wanted.</p>
+<details><summary>Can we also write a genuine power series?</summary><div>
+<p>Yes. The ordinary zeta sum has the variable in the exponent. To see powers of the variable itself, put <span class="math">z=s-2</span>. The function <span class="math">F(2+z)</span> is entire, so its Taylor series at zero converges everywhere.</p>
+<p>Find its coefficients where the original sum works. For <span class="math">|z|&lt;1</span> we have</p>
+<div class="math display">F(2+z)=(1+z)\sum_{m=1}^\infty\frac{e^{-z\log m}}{m^2}.</div>
+<p>Expand each exponential. Absolute convergence of the double series follows from <span class="math">\sum_m m^{-2+|z|}&lt;\infty</span>. Define</p>
+<div class="math display">a_{-1}=0,\qquad a_j=\frac{1}{j!}\sum_{m=1}^\infty\frac{(-\log m)^j}{m^2}\quad(j\ge0).</div>
+<p>Collecting like powers shows that the Taylor coefficient of degree <span class="math">j</span> is <span class="math">a_j+a_{j-1}</span>. By uniqueness of Taylor coefficients these are the coefficients of the entire function. Thus for every <span class="math">s\ne1</span>,</p>
+<div class="math display">H(s)=\frac{1}{s-1}\sum_{j=0}^\infty(a_j+a_{j-1})(s-2)^j.</div>
+<p>The cancellation inside each coefficient matters. The smaller Lean file uses Hasse’s finite differences instead of these coefficients.</p>
+</div></details>
+<div class="math display conclusion">H(s)=\mathtt{riemannZeta}\,(s)\qquad(s\ne 1).</div>
+</article>
+<article id="zeros"><h2>Which zeros count?</h2>
+<p>Imagine a point <span class="math">s=x+iy</span> where ζ is zero. Set aside the negative even integers, such as −2 and −4. Exclude 1, where ζ has its pole. <strong>The Riemann hypothesis says every remaining zero has <span class="math">x=1/2</span>.</strong></p>
+<p>Both definitions have exactly the same zeros away from 1. A counterexample to one would therefore be a counterexample to the other. The standalone file assigns zero at 1 to make a total Lean function, which is why the explicit exclusion matters.</p>
+<details><summary>What about the numbers inside the smaller file?</summary><div>
+<p>Identify a rational Cauchy sequence with its real limit and apply this map to each complex coordinate. This gives a bijection preserving arithmetic. The diagonal approximation in the short file adds error at most <span class="math">1/(n+1)</span>, so it preserves limits of convergent sequences.</p>
+<p>For <span class="math">t=k/(k+1)</span>, integrating the geometric series on <span class="math">[0,t]</span> gives <span class="math">\sum_{j\ge1}t^j/j=\log(k+1)</span>. The exponential recursion gives <span class="math">z^j/j!</span>. Its series converges locally uniformly by the ratio test and solves <span class="math">E'=E,\ E(0)=1</span>, hence sums to <span class="math">e^z</span>. The short file therefore uses exactly the powers in Hasse’s formula.</p>
+<a href="EQUIVALENCE.md">Read the full comparison, including the limit argument ↗</a>
+</div></details>
+</article></div></section>
+
+<section id="lean" class="tint"><div class="wrap block">
+<div class="eyebrow"><i></i>02 / Lean explorer</div>
+<h2>Read the claim for yourself.</h2>
+<p class="lead">Lean is a language for writing definitions and proofs. Hover or tap a symbol, or use Tab and the arrow keys to read its explanation. Start at the conclusion, then inspect what each name means.</p>
+<div class="editor">
+<div class="tabs" aria-label="Lean source views" role="group">
+<button data-view="claim" aria-pressed="true">RH statement</button>
+<button data-view="hasse" aria-pressed="false">Hasse’s series</button>
+<button data-view="mathlib" aria-pressed="false">Mathlib</button>
+<button data-view="main" aria-pressed="false">Published proof</button>
+<button data-view="series" aria-pressed="false">Continuation &amp; proof</button>
+<button data-view="compare" aria-pressed="false">Equivalence</button>
+</div>
+<div class="toolbar"><a id="filename" href="RiemannHypothesis.lean" download>RiemannHypothesis.lean</a><span id="lines"></span><button id="whole">Full file</button><button id="copyLean" aria-label="Copy shown Lean code" title="Copy shown Lean code"><svg><use href="#copy"/></svg></button><a id="download" href="RiemannHypothesis.lean" aria-label="Download selected Lean file" title="Download complete Lean file" download><svg><use href="#save"/></svg></a></div>
+<pre id="leanView" aria-label="Lean code. Use arrow keys to explore tokens."><code></code></pre>
+<div class="note"><span id="kind"></span><p id="description"></p></div>
+</div>
+<div class="columns">
+<div><h3>One file to read</h3><p><a href="FromSeries.lean" download>FromSeries.lean ↓</a> starts with genuine convergence, proves existence and uniqueness off 1, then applies the published <code>riemannHypothesis</code> to any such continuation. It imports the compact project. This adaptation of <a href="https://github.com/carlostoledo1891/cert-machine/blob/7a598256d89a0fe784a285c95a8dc0d3d1a074ce/instruments/alpoge-grh/spec/Textbook.lean">Carlos Toledo’s argument</a> has <strong>no recorded build here</strong>. His <a href="https://carlostoledo.co/grh-lean/">separate audit</a> records the original argument at the compact pins.</p></div>
+<div><h3>One file to run without Mathlib</h3><p><a href="RiemannHypothesis.lean" download>RiemannHypothesis.lean ↓</a> constructs numbers, sums and the statement in 145 lines of stock Lean. The local comparison uses three inputs for log, exp and Hasse’s series. The proofs above are mathematical. The full check also reads the exact binders from the bundled Mathlib source and checks them by reflexivity in both local environments. Those three inputs <strong>remain hypotheses in Lean</strong>. Read <a href="evidence/local.txt">the type printed by Lean</a> alongside the axiom list.</p></div>
+</div>
+</div></section>
+
+<section class="wrap block" id="kernels">
+<div class="eyebrow"><i></i>03 / Kernel checks</div>
+<h2>What did the kernels accept?</h2>
+<p class="lead">A kernel checks that a proof term has the promised type. Here the type is Mathlib’s <code>RiemannHypothesis</code>. The lowercase name is the proof.</p>
+<div class="target"><code><b>theorem</b> riemannHypothesis : RiemannHypothesis := New.zeta_zeros_on_line New.grh</code><a href="https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh-compact/src/Main.lean#L4">Main.lean ↗</a></div>
+<p class="narrow">Levent Alpöge and Claude’s <a href="https://math.mit.edu/~drew/grh/">original development</a> was rewritten in a <a href="https://github.com/lsernau/grh-lean/tree/72fead102f663d5c7a407964a13dc0cf9d977207/grh-compact">compact edition</a> published by Luke Sernau and collaborators. You can download the exact <a href="evidence/compact/Main.lean" download>13-line entry file</a> and its <a href="evidence/compact/grh-compact.tar.gz" download>proof project (2.5 MB)</a>. The results here come from <a href="https://math.mit.edu/~drew/shortgrh/">Andrew Sutherland’s MIT record</a> for that edition. Comparator built it in a sandbox, compared five theorem statements, checked allowed axioms and ran six kernel configurations. Two use Lean’s own kernel.</p>
+<a class="trustGuide" href="kernels.html#status">
+<span><b>Who checks the checkers?</b><small>Six acceptances, five implementations. No end-to-end verification of the running binaries.</small></span>
+<strong>Compare all six ↗</strong></a>
+<div class="report">
+<div class="reportHead"><div><strong>6 of 6 accepted</strong><small>MIT · Machine B · 26 Nov 2026 · Exit 0</small></div><a href="https://math.mit.edu/~drew/shortgrh/compact-lake-comparator-paranoid-remote.log">Original log <svg><use href="#go"/></svg></a></div>
+<div id="verdicts"></div>
+<div class="reportFoot"><span>Lean v4.35.0</span><span>Mathlib <a href="https://github.com/leanprover-community/mathlib4/tree/56a005855ea17e0b0958f73ec801ae140b0a1679">56a00585</a></span><span>grh-compact <a href="https://github.com/lsernau/grh-lean/tree/72fead102f663d5c7a407964a13dc0cf9d977207">72fead10</a></span><a href="evidence/mit-compact.log" download>Saved log ↓</a></div>
+</div>
+<p class="narrow">Each verdict concerns the proof. Open a row for the limits of that checker or read <a href="kernels.html#today">what has changed since these runs</a>.</p>
+<p class="narrow"><a href="kernels.html#records">Compare a file with the original digests</a> or <a href="kernels.html#replay">replay the exported proof on Linux</a>.</p>
+<p class="narrow">These verdicts cover the upstream proof in 794 Lean source files. They do not certify this website, the new <code>FromSeries.lean</code> file or the Hasse derivation. <a href="https://mrubinst.github.io/grh-lean-compact-check/">Waterloo’s separate check</a> also reports acceptance. Its cluster ran without Comparator’s sandbox.</p>
+<details><summary>Which assumptions remain?</summary><div class="narrow">
+<p>The <a href="https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh-compact/comparator.json">allowed axioms</a> are <code>propext</code> (equivalent propositions are equal), <code>Classical.choice</code> (choose an element from a nonempty type) and <code>Quot.sound</code> (related representatives become equal in a quotient). The <a href="https://math.mit.edu/~drew/shortgrh/compact-axioms.log">axiom report</a> lists them. The independent <a href="https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh-compact/Challenge.lean">challenge</a> uses placeholders to specify targets. The solution must justify those targets without the placeholders.</p>
+<p>You still have to read the specification, trust the logical foundations and check the tools and hardware you use. The six runs share inputs. The log shows nanoda twice, counted once here. A successful replay gives evidence about the formal statement. Understanding its meaning is the purpose of the derivation above.</p>
+<p>The local reference uses the original Lean 4.33.1 and Mathlib <a href="https://github.com/leanprover-community/mathlib4/blob/0df444a360eaa60ab8c11dca51a86af692955474/Mathlib/NumberTheory/LSeries/RiemannZeta.lean#L185-L186">0df444a3</a>. MIT compared the two versions’ top-level terms and found the same definitions for ζ and RH. The underlying libraries differ. There is no claim of formal equivalence of the entire libraries.</p>
+</div></details>
+</section>
+<section class="tint" id="reproduce"><div class="wrap block">
+<div class="eyebrow"><i></i>04 / Reproduce</div>
+<h2>Check it on your machine.</h2>
+<p class="lead">Start small. Read the scripts before running them. The first two checks need only stock Lean. The full proof replay is a separate Linux build.</p>
+<div class="actions"><a class="button blue" href="downloads/riemann.zip" download id="bundle"><svg><use href="#save"/></svg>Download audit kit</a><a class="sourceLink" href="https://github.com/nasqret/riemann">GitHub repository ↗</a><a href="SHA256SUMS" class="sourceLink">SHA-256 manifest <svg><use href="#go"/></svg></a></div>
+<p class="small">One download includes both pages, scripts, logs, the checker source list, the reference export and the compact proof source. Lean and Mathlib are separate downloads. To rebuild the kit after extracting it, run <code>python3 scripts/build.py</code>.</p>
+<ol class="steps">
+<li><h3>Check the small definition</h3>
+<p>Install <a href="https://github.com/leanprover/elan">elan</a>, unzip the kit and enter <code>riemann/</code>. Use a POSIX shell with <code>shasum</code> or <code>sha256sum</code>. For a single-file check you can instead download <a href="RiemannHypothesis.lean" download>just the definition</a> and run the first and last commands.</p>
+<pre class="command"><code>elan toolchain install leanprover/lean4:v4.33.1
+shasum -a 256 -c SHA256SUMS
+lean +leanprover/lean4:v4.33.1 RiemannHypothesis.lean</code></pre>
+<p>Success means exit 0. On Linux you can use <code>sha256sum -c SHA256SUMS</code>. A manifest from the same download checks consistency. Compare it with an independently obtained copy to establish origin.</p></li>
+<li><h3>Try to break the statement</h3><p>Run the <a href="check.sh">comparison</a>, then the <a href="checks/control.sh">negative control</a>. The full check elaborates the large reference locally. Look at the final theorem’s three arguments. The second script must accept ½ and reject ⅓ with a type mismatch. It tests equality by unfolding definitions.</p>
+<pre class="command"><code>./check.sh --full
+./checks/control.sh</code></pre>
+<p>Compare against the <a href="evidence/local.txt">local output</a> and <a href="evidence/control.txt">expected rejection</a>. Neither command builds the published proof.</p></li>
+<li><h3>Audit the six verdicts</h3><p>Fetch the raw log independently. Compare the bytes and inspect each acceptance and the exit code. This verifies the record’s contents, without rerunning the proof.</p>
+<pre class="command"><code>mkdir -p .build
+curl -fLSs https://math.mit.edu/~drew/shortgrh/compact-lake-comparator-paranoid-remote.log -o .build/mit.log
+cmp .build/mit.log evidence/mit-compact.log
+grep -nE 'kernel accepts|solution is okay|Exit status' .build/mit.log</code></pre>
+<p class="hash">Expected SHA-256 <code>d4ec5069774b0dc38e910adfd57b3ead6f04ed7e5c704d2ddc1df6b3e0fd6cd2</code></p></li>
+<li><h3>Replay the published project</h3><p>Use a fresh Linux environment with Git, Bash, tar, diff, Python 3.11+, elan, SHA-256 tools and a working <code>bwrap</code> sandbox. Allow hours, substantial disk space and a high-memory machine. MIT’s 128 GB host completed the compact run. Review <a href="scripts/replay.sh">the script</a> and the <a href="https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh-compact/README.md">upstream instructions</a>. Builds execute third-party code.</p>
+<pre class="command"><code>elan toolchain install leanprover/lean4:v4.35.0
+./scripts/replay.sh published</code></pre>
+<p>The script fetches commit <code>72fead102f663d5c7a407964a13dc0cf9d977207</code>, checks its source against the bundled archive, gets the Mathlib cache, builds <code>Main</code>, prints the axioms and runs <code>lake comparator --paranoid</code>. It requires seven acceptances across six configurations and a successful exit. The preliminary builds run outside Comparator’s sandbox. See the <a href="kernels.html#replay">full isolation and replay guide</a>. Review the saved logs under <code>.build/</code>.</p></li>
+<li><h3>Test the new continuation file separately</h3><p>This is an additional experiment. Compare <a href="checks/SeriesChallenge.lean">the independent statement</a> with <a href="FromSeries.lean">the solution</a> and inspect <a href="checks/series.json">the two targets</a>. The script creates a fresh copy, adds these modules and runs a new comparison.</p>
+<pre class="command"><code>./scripts/replay.sh series --prepare
+./scripts/replay.sh series</code></pre>
+<p>Both preparation paths have been tested. The second command still needs a full Linux run. A pass would check existence, uniqueness and RH for the analytic continuation. The Hasse series is a separate mathematical identification.</p></li>
+</ol>
+<details><summary>How was the graph drawn?</summary><div><p>The height is a compressed view of <span class="math">|\zeta(s)|</span>, sampled numerically using the Euler–Maclaurin formula. The pole is clipped to fit on screen. Dragging rotates the same data. The graph illustrates behavior and supplies no proof. See the <a href="site/surface.js">plot code</a> and the <a href="https://dlmf.nist.gov/25.2#iii">series formulas</a>.</p></div></details>
+</div></section>
+</main>
+<footer class="wrap"><a class="brand" href="#top"><img src="site/mark.svg" alt="" width="28" height="32">Zeta Audit</a><a href="kernels.html">Kernel audit</a><a href="https://github.com/nasqret/riemann">GitHub ↗</a><a href="README.md">Project notes</a><a href="EQUIVALENCE.md">Mathematical proof</a><a href="#top">Back to top ↑</a></footer>
+<div id="tooltip" role="tooltip" hidden></div><div id="toast" role="status"></div>
+</body></html>

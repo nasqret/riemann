@@ -1,0 +1,156 @@
+/* A second chapter in the same typography as the main page. */
+.guideHero{display:grid;grid-template-columns:52% 48%;align-items:center;padding:80px 0 84px}
+.guideHero h1{font-size:clamp(72px,6.65vw,98px);margin-top:28px;letter-spacing:-.061em;line-height:1.04}
+.guideHero p{max-width:510px;font-size:20px}
+.tree{margin:0 0 0 6%;text-align:center;min-width:0}
+.treeTop{background:#e9eefa;border-radius:8px;color:#183aa5;display:inline-flex;flex-direction:column;padding:17px 30px}
+.treeTop span{font:500 27px/1.3 var(--serif);letter-spacing:-.045em}
+.treeTop small,.tree figcaption,.branches b{font:12px/1.6 var(--mono);letter-spacing:0}
+.trunk{height:36px;border-left:1px solid #6f8dda;margin-left:50%}
+.branches{display:grid;grid-template-columns:repeat(3,1fr);position:relative}
+.branches:before{content:"";height:1px;background:#6f8dda;position:absolute;left:16.667%;right:16.667%}
+.branches a{position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;text-decoration:none}
+.branches a:before{content:"";height:26px;width:1px;background:#6f8dda}
+.branches b{color:#405074;line-height:1.3;letter-spacing:-.03em;padding:5px 0;white-space:nowrap}
+.branches span{font-size:15px;line-height:1.3;font-weight:540;border:1px solid #c1cde5;border-radius:6px;padding:12px 0;color:var(--ink);width:93%;background:#fff}
+.branches a:hover span,.branches a:focus-visible span{background:#e9eefa;border-color:var(--blue);color:var(--blue)}
+.tree figcaption{margin-top:28px;flex-wrap:wrap;gap:8px 18px;font-size:11px}
+.tree figcaption b{font-weight:400;color:var(--blue)}
+.introRule{display:flex;align-items:center;flex-wrap:wrap;padding:24px 0;gap:12px 24px;border-block:1px solid var(--line);font-size:15px}
+.introRule span{color:var(--dim);margin-right:auto}.introRule a{font-weight:560}
+.guide .chapter{padding-top:80px;grid-template-columns:24% minmax(0,760px)}
+.guide aside{top:24px;padding-top:0;max-height:calc(100vh - 45px);overflow:auto}
+.guide .toc{margin-top:21px}
+.verify button{font:600 14px "DM Sans",sans-serif;color:var(--blue);margin-right:20px}
+.verify button:hover{text-decoration:underline}
+.guide article{min-width:0;overflow-wrap:anywhere}
+.guide article>.eyebrow{font-size:12px;margin:0 0 17px}
+.guide article h2{font-size:clamp(38px,4vw,55px)}
+.guide article h3{margin:38px 0 15px}
+.guide article+article{border:0;padding:72px 0 0;margin-top:0}
+.guide .sectionNav{text-align:right;margin-top:28px;padding:14px 0;border-bottom:1px solid var(--line)}
+.sectionNav a{font-size:15px;font-weight:550}
+.boundary,.notice{border-left:3px solid var(--blue);background:#edf1fb;padding:20px 24px;margin-top:28px;font-size:16px}
+.boundary strong,.notice>strong{display:block;margin-bottom:6px;color:#1b3d9d}
+.notice p{margin:8px 0}
+.guide code{overflow-wrap:anywhere}
+.guide .command{line-height:1.7;font-size:13.5px}
+.specimen,.lab,.matrix,.pins,.deduction{border-radius:8px;border:1px solid #d5dbe2;padding:25px 28px;background:#fff;margin:25px 0}
+.specimen>div+div{display:flex;align-items:center;justify-content:space-evenly;gap:10px;margin-top:20px;font:22px var(--mono)}
+.specimen strong{color:var(--blue);font-weight:400}
+.specimen del{color:#9e4936}
+.lab details{margin:12px 0 0;border-bottom:0}
+.lab summary{padding:14px 0 4px}
+.lab details[open] summary{padding-bottom:18px}
+.lab summary code{font-weight:400;font-size:16px;white-space:pre-wrap}
+.lab details>div{padding-bottom:6px;font-size:16px}
+.path,.scope,.targets{list-style:none;padding:0}
+.path{border-left:1px solid #b0bee3;margin-left:8px}
+.path>li{padding-left:30px}
+.path h3{position:relative}
+.path h3:before{position:absolute;content:"";background:var(--blue);border:4px solid var(--paper);width:10px;height:10px;border-radius:50%;left:-39.5px;top:8px}
+.targets li{margin:14px 0}.targets code{display:block;color:var(--blue);font-size:.92em}
+.pins p{margin:8px 0 0;font-size:15px}
+.pins p code{word-break:break-all}
+.tools{margin:0}
+.tools dt{color:#1c409f;display:flex;align-items:baseline;gap:12px;font:17px var(--mono);border-top:1px solid var(--line);padding-top:20px}
+.tools dt span{font:12px var(--mono);color:var(--dim)}
+.tools dd{margin:9px 0 22px;color:#3e495d}
+.matrix table{width:100%;border-collapse:collapse;font-size:15px;text-align:right;margin:14px 0 6px}
+.matrix th,.matrix td{padding:10px 0;border-bottom:1px solid #dfe4eb}
+.matrix th:first-child{text-align:left}
+.matrix tbody th,.matrix td{font:14px var(--mono);font-variant-numeric:tabular-nums}
+.matrix .small{margin-bottom:0;font-size:14px}
+.deduction{font:450 21px/1.4 var(--serif)}
+.deduction div{display:flex;gap:18px;align-items:baseline}
+.deduction div+div{padding-top:12px;margin-top:12px;border-top:1px solid var(--line)}
+.deduction span{font:13px var(--mono);width:78px;flex:none;color:var(--blue)}
+.picker{padding:35px 20px;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;border:1px dashed #7b98e1;border-radius:7px;cursor:pointer;background:#f3f6ff;color:var(--blue)}
+.picker:focus-within,.picker:hover,.picker.over{border-color:var(--blue);outline:2px solid #819ce4}
+.picker input{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer}
+.picker span{font-size:14px;color:#465780}
+#matchStatus{font-size:14px;color:var(--dim);margin:14px 0}
+#digests div{padding:12px 0;border-bottom:1px solid var(--line);font-size:14px}
+#digests code,#results code{display:block;font:12px/1.55 var(--mono);word-break:break-all;color:#445574;margin-top:7px}
+#results{list-style:none;padding:0;margin:0}
+#results li{border-left:2px solid currentColor;padding:8px 0 8px 15px;margin-bottom:12px;font-size:14px}
+#results span{display:block;color:var(--ink)}
+.same{color:var(--green)}.different{color:#a03920}
+.ledger section{padding-top:20px;border-top:1px solid var(--line);margin:23px 0;display:grid;grid-template-columns:180px 1fr;gap:16px}
+.guide .ledger h3,.ledger p{margin:0}
+.guide .ledger h3{font-size:23px;color:#1b3d9d}
+.scope li{padding:12px 0}.scope strong{display:block;margin-bottom:5px}
+@media(max-width:1100px){
+  .guideHero{grid-template-columns:49% 51%}.guideHero h1{font-size:7vw}.branches b{font-size:11px}
+  .guide .chapter{grid-template-columns:23% minmax(0,1fr)}
+}
+@media(max-width:920px){
+  .guide .chapter{display:block;padding-top:45px}
+  .guide aside{max-height:none;overflow:visible;margin-bottom:48px}
+  .guide aside>.eyebrow{display:none}
+  .guide .toc{display:grid;grid-template-columns:1fr 1fr;margin-top:0}
+  .guideHero{grid-template-columns:1fr;padding:48px 0;gap:60px}
+  .guideHero h1{font-size:clamp(62px,10vw,90px)}
+  .tree{width:min(95%,570px);margin:auto}
+}
+@media(max-width:600px){
+  .guideHero{gap:45px}.guideHero p{font-size:18px}.guideHero h1{font-size:clamp(45px,12vw,70px)}
+  .guideHero .button{padding:0 15px;font-size:14px}.guideHero .sourceLink{font-size:14px}
+  .tree{width:100%}.treeTop span{font-size:23px}.treeTop small{font-size:10px}
+  .branches b{font-size:10px;white-space:normal;padding:0 2px;display:grid;align-items:center;height:30px}
+  .branches span{font-size:12px;padding:10px 0}.tree figcaption{gap:5px;margin-top:20px}
+  .guide .toc a{font-size:13px;padding:7px}
+  .guide article h2{font-size:38px}.guide article+article{padding-top:54px}
+  .specimen,.lab,.matrix,.pins,.deduction,.boundary,.notice{padding:18px 15px}
+  .specimen>div+div{font-size:clamp(13px,3.8vw,20px)}
+  .lab summary code,.matrix tbody th,.matrix td,.matrix thead th{font-size:12px}
+  .sectionNav a{font-size:13px}
+  .guide .command{font-size:12px;line-height:1.65}
+  .ledger section{grid-template-columns:1fr;gap:10px}
+  .deduction div{display:block;font-size:19px}.deduction span{display:block;margin-bottom:8px}
+  .path>li{padding-left:22px}.path h3:before{left:-31.5px}
+}
+@media print{.sectionNav,.toc,.picker,.verify button{display:none!important}.guide article{page-break-before:always}.guide .chapter{display:block}}
+/* The same six links work offline, even when scripting is disabled. */
+.assurance{border-top:1px solid var(--line);padding-top:54px}
+.assurance h2{margin-top:16px}
+.assurance>p{max-width:860px}
+.assessment{border-collapse:collapse;width:100%;text-align:left;font-size:16px;line-height:1.55;margin-top:30px}
+.assessment thead{background:#e9eefa;color:#223f93}
+.assessment th,.assessment td{padding:17px 22px 17px 18px;vertical-align:top}
+.assessment thead th{font-size:14px;font-weight:600;vertical-align:middle}
+.assessment tbody tr{border-bottom:1px solid var(--line)}
+.assessment tbody th{font:16px/1.6 var(--mono);width:19%}
+.assessment small{display:block;color:var(--dim);font-size:12px}
+.assessment td:first-of-type{width:37%}
+.assessment td:last-child{color:#4b3329}
+.assessment tbody tr:hover{background:#f5f6f7}
+.assurance .introRule{border-top:0}
+.assurance .introRule span{flex:1 1 400px}
+.guide .summaryJump{color:var(--blue);text-decoration:none}
+.guide .summaryJump:hover{text-decoration:underline}
+.guide .tools dt{scroll-margin-top:12px}
+.tools dd p{margin:10px 0}
+.tools dt:target{border-top:2px solid var(--blue)}
+.tools dt:target:before{content:"→";color:var(--blue)}
+@media(max-width:920px){
+  .guide aside .summaryJump{display:flex;margin-bottom:15px}
+  .assessment th,.assessment td{padding:14px 12px}
+  .assessment tbody th{width:22%;font-size:15px}
+}
+@media(max-width:720px){
+  .assurance{padding-top:32px}
+  .assessment,.assessment tbody,.assessment tr,.assessment td,.assessment tbody th{display:block}
+  .assessment thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .assessment tbody th,.assessment td:first-of-type{width:auto}
+  .assessment tbody th{padding:10px 13px;background:#e9eefa;font-size:16px}
+  .assessment small{display:inline;margin-left:12px}
+  .assessment td{padding:12px 12px 0}
+  .assessment td:last-child{padding-bottom:18px}
+  .assessment td:before{display:block;color:var(--dim);font-size:13px;font-weight:600;margin-bottom:3px}
+  .assessment td:first-of-type:before{content:"Evidence for the checker"}
+  .assessment td:last-child:before{content:"What you still have to trust"}
+  .assessment tbody tr{border:none;margin-bottom:10px}
+  .assessment tbody tr:hover{background:transparent}
+  .tools dt{flex-wrap:wrap}
+}

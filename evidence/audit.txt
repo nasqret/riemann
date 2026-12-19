@@ -1,0 +1,6 @@
+10 MIT file hashes match the pinned list. 794 unique module names match the source archive.
+All five axiom lists and both separate challenge comparison records match.
+MIT A: {"nanoda": [2253, 2442], "Lean paranoid": [2255], "lean4lean": [2440], "con-leche": [2445], "con-ron": [2448], "Lean default": [2450]} recorded exit 0
+MIT B: {"nanoda": [2811, 2951], "Lean paranoid": [2813], "lean4lean": [2949], "con-leche": [2954], "con-ron": [2957], "Lean default": [2959]} recorded exit 0
+Six in-memory record mutations rejected. No kernel was exercised by these mutations.
+Records only. This command does not check the Lean proof or authenticate its publisher.

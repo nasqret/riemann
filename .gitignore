@@ -1,0 +1,8 @@
+.DS_Store
+/.build/
+*.olean
+*.ilean
+
+/downloads/*
+!/downloads/riemann.zip
+__pycache__/

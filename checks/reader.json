@@ -1,0 +1,8 @@
+{
+  "challenge_module": "ReaderChallenge",
+  "solution_module": "Main",
+  "theorem_names": ["riemannHypothesis"],
+  "definition_names": [],
+  "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"],
+  "enable_nanoda": true
+}

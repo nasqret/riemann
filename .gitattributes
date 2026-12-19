@@ -1,0 +1,4 @@
+# The MIT transcript is an exact downloaded record, including blank-line spaces.
+evidence/mit-compact.log -text whitespace=-trailing-space
+evidence/compact/** -text
+evidence/mit/** -text whitespace=-trailing-space

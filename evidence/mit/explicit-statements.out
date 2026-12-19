@@ -1,0 +1,119 @@
+def RiemannHypothesis : Prop :=
+∀ (s : Complex),
+  @Eq.{1} Complex (riemannZeta s) (@OfNat.ofNat.{0} Complex (nat_lit 0) (@Zero.toOfNat0.{0} Complex Complex.instZero)) →
+    Not
+        (@Exists.{1} Nat fun (n : Nat) =>
+          @Eq.{1} Complex s
+            (@HMul.hMul.{0, 0, 0} Complex Complex Complex (@instHMul.{0} Complex Complex.instMul)
+              (@Neg.neg.{0} Complex Complex.instNeg
+                (@OfNat.ofNat.{0} Complex (nat_lit 2)
+                  (@instOfNatAtLeastTwo.{0} Complex (nat_lit 2) Complex.instNatCast RiemannHypothesis._proof_1)))
+              (@HAdd.hAdd.{0, 0, 0} Complex Complex Complex (@instHAdd.{0} Complex Complex.instAdd)
+                (@Nat.cast.{0} Complex Complex.instNatCast n)
+                (@OfNat.ofNat.{0} Complex (nat_lit 1) (@One.toOfNat1.{0} Complex Complex.instOne))))) →
+      @Ne.{1} Complex s (@OfNat.ofNat.{0} Complex (nat_lit 1) (@One.toOfNat1.{0} Complex Complex.instOne)) →
+        @Eq.{1} Real (Complex.re s)
+          (@HDiv.hDiv.{0, 0, 0} Real Real Real (@instHDiv.{0} Real (@DivInvMonoid.toDiv.{0} Real Real.instDivInvMonoid))
+            (@OfNat.ofNat.{0} Real (nat_lit 1) (@One.toOfNat1.{0} Real Real.instOne))
+            (@OfNat.ofNat.{0} Real (nat_lit 2)
+              (@instOfNatAtLeastTwo.{0} Real (nat_lit 2) Real.instNatCast RiemannHypothesis._proof_1)))
+def RiemannZetaZerosOnLine : Prop :=
+∀ (s : Complex),
+  @Eq.{1} Complex (riemannZeta s) (@OfNat.ofNat.{0} Complex (nat_lit 0) (@Zero.toOfNat0.{0} Complex Complex.instZero)) →
+    Not
+        (@Exists.{1} Nat fun (n : Nat) =>
+          @Eq.{1} Complex s
+            (@HMul.hMul.{0, 0, 0} Complex Complex Complex (@instHMul.{0} Complex Complex.instMul)
+              (@Neg.neg.{0} Complex Complex.instNeg
+                (@OfNat.ofNat.{0} Complex (nat_lit 2)
+                  (@instOfNatAtLeastTwo.{0} Complex (nat_lit 2) Complex.instNatCast RiemannZetaZerosOnLine._proof_1)))
+              (@HAdd.hAdd.{0, 0, 0} Complex Complex Complex (@instHAdd.{0} Complex Complex.instAdd)
+                (@Nat.cast.{0} Complex Complex.instNatCast n)
+                (@OfNat.ofNat.{0} Complex (nat_lit 1) (@One.toOfNat1.{0} Complex Complex.instOne))))) →
+      @Ne.{1} Complex s (@OfNat.ofNat.{0} Complex (nat_lit 1) (@One.toOfNat1.{0} Complex Complex.instOne)) →
+        @Eq.{1} Real (Complex.re s)
+          (@HDiv.hDiv.{0, 0, 0} Real Real Real (@instHDiv.{0} Real (@DivInvMonoid.toDiv.{0} Real Real.instDivInvMonoid))
+            (@OfNat.ofNat.{0} Real (nat_lit 1) (@One.toOfNat1.{0} Real Real.instOne))
+            (@OfNat.ofNat.{0} Real (nat_lit 2)
+              (@instOfNatAtLeastTwo.{0} Real (nat_lit 2) Real.instNatCast RiemannZetaZerosOnLine._proof_1)))
+def DirichletLNonvanishingRightOfHalf : Prop :=
+∀ (N : Nat) [inst : @NeZero.{0} Nat (@MulZeroClass.toZero.{0} Nat Nat.instMulZeroClass) N]
+  (χ :
+    @DirichletCharacter.{0} Complex
+      (@CommGroupWithZero.toCommMonoidWithZero.{0} Complex
+        (@Semifield.toCommGroupWithZero.{0} Complex (@Field.toSemifield.{0} Complex Complex.instField)))
+      N)
+  (s : Complex),
+  @LT.lt.{0} Real Real.instLT
+      (@HDiv.hDiv.{0, 0, 0} Real Real Real (@instHDiv.{0} Real (@DivInvMonoid.toDiv.{0} Real Real.instDivInvMonoid))
+        (@OfNat.ofNat.{0} Real (nat_lit 1) (@One.toOfNat1.{0} Real Real.instOne))
+        (@OfNat.ofNat.{0} Real (nat_lit 2)
+          (@instOfNatAtLeastTwo.{0} Real (nat_lit 2) Real.instNatCast RiemannZetaZerosOnLine._proof_1)))
+      (Complex.re s) →
+    Or
+        (@Ne.{1}
+          (@DirichletCharacter.{0} Complex
+            (@CommGroupWithZero.toCommMonoidWithZero.{0} Complex
+              (@Semifield.toCommGroupWithZero.{0} Complex (@Field.toSemifield.{0} Complex Complex.instField)))
+            N)
+          χ
+          (@OfNat.ofNat.{0}
+            (@DirichletCharacter.{0} Complex
+              (@CommGroupWithZero.toCommMonoidWithZero.{0} Complex
+                (@Semifield.toCommGroupWithZero.{0} Complex (@Field.toSemifield.{0} Complex Complex.instField)))
+              N)
+            (nat_lit 1)
+            (@One.toOfNat1.{0}
+              (@DirichletCharacter.{0} Complex
+                (@CommGroupWithZero.toCommMonoidWithZero.{0} Complex
+                  (@Semifield.toCommGroupWithZero.{0} Complex (@Field.toSemifield.{0} Complex Complex.instField)))
+                N)
+              (@MulChar.hasOne.{0, 0} (ZMod N) (@CommRing.toCommMonoid.{0} (ZMod N) (ZMod.commRing N)) Complex
+                (@CommGroupWithZero.toCommMonoidWithZero.{0} Complex
+                  (@Semifield.toCommGroupWithZero.{0} Complex (@Field.toSemifield.{0} Complex Complex.instField)))))))
+        (@Ne.{1} Complex s (@OfNat.ofNat.{0} Complex (nat_lit 1) (@One.toOfNat1.{0} Complex Complex.instOne))) →
+      @Ne.{1} Complex (@DirichletCharacter.LFunction N inst χ s)
+        (@OfNat.ofNat.{0} Complex (nat_lit 0) (@Zero.toOfNat0.{0} Complex Complex.instZero))
+def DirichletLZerosOnLine : Prop :=
+∀ (N : Nat) [inst : @NeZero.{0} Nat (@MulZeroClass.toZero.{0} Nat Nat.instMulZeroClass) N]
+  (χ :
+    @DirichletCharacter.{0} Complex
+      (@CommGroupWithZero.toCommMonoidWithZero.{0} Complex
+        (@Semifield.toCommGroupWithZero.{0} Complex (@Field.toSemifield.{0} Complex Complex.instField)))
+      N)
+  (s : Complex),
+  @LT.lt.{0} Real Real.instLT (@OfNat.ofNat.{0} Real (nat_lit 0) (@Zero.toOfNat0.{0} Real Real.instZero))
+      (Complex.re s) →
+    @LT.lt.{0} Real Real.instLT (Complex.re s)
+        (@OfNat.ofNat.{0} Real (nat_lit 1) (@One.toOfNat1.{0} Real Real.instOne)) →
+      @Eq.{1} Complex (@DirichletCharacter.LFunction N inst χ s)
+          (@OfNat.ofNat.{0} Complex (nat_lit 0) (@Zero.toOfNat0.{0} Complex Complex.instZero)) →
+        @Eq.{1} Real (Complex.re s)
+          (@HDiv.hDiv.{0, 0, 0} Real Real Real (@instHDiv.{0} Real (@DivInvMonoid.toDiv.{0} Real Real.instDivInvMonoid))
+            (@OfNat.ofNat.{0} Real (nat_lit 1) (@One.toOfNat1.{0} Real Real.instOne))
+            (@OfNat.ofNat.{0} Real (nat_lit 2)
+              (@instOfNatAtLeastTwo.{0} Real (nat_lit 2) Real.instNatCast RiemannZetaZerosOnLine._proof_1)))
+def PrimitiveDirichletLZerosOnLine : Prop :=
+∀ (N : Nat) [inst : @NeZero.{0} Nat (@MulZeroClass.toZero.{0} Nat Nat.instMulZeroClass) N]
+  (χ :
+    @DirichletCharacter.{0} Complex
+      (@CommGroupWithZero.toCommMonoidWithZero.{0} Complex
+        (@Semifield.toCommGroupWithZero.{0} Complex (@Field.toSemifield.{0} Complex Complex.instField)))
+      N),
+  @DirichletCharacter.IsPrimitive.{0} Complex
+      (@CommGroupWithZero.toCommMonoidWithZero.{0} Complex
+        (@Semifield.toCommGroupWithZero.{0} Complex (@Field.toSemifield.{0} Complex Complex.instField)))
+      N χ →
+    ∀ (s : Complex),
+      @LT.lt.{0} Real Real.instLT (@OfNat.ofNat.{0} Real (nat_lit 0) (@Zero.toOfNat0.{0} Real Real.instZero))
+          (Complex.re s) →
+        @LT.lt.{0} Real Real.instLT (Complex.re s)
+            (@OfNat.ofNat.{0} Real (nat_lit 1) (@One.toOfNat1.{0} Real Real.instOne)) →
+          @Eq.{1} Complex (@DirichletCharacter.LFunction N inst χ s)
+              (@OfNat.ofNat.{0} Complex (nat_lit 0) (@Zero.toOfNat0.{0} Complex Complex.instZero)) →
+            @Eq.{1} Real (Complex.re s)
+              (@HDiv.hDiv.{0, 0, 0} Real Real Real
+                (@instHDiv.{0} Real (@DivInvMonoid.toDiv.{0} Real Real.instDivInvMonoid))
+                (@OfNat.ofNat.{0} Real (nat_lit 1) (@One.toOfNat1.{0} Real Real.instOne))
+                (@OfNat.ofNat.{0} Real (nat_lit 2)
+                  (@instOfNatAtLeastTwo.{0} Real (nat_lit 2) Real.instNatCast RiemannZetaZerosOnLine._proof_1)))

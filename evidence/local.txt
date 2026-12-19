@@ -1,0 +1,17 @@
+Lean (version 4.33.1, arm64-apple-darwin24.6.0, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release)
+'Lagarias.RH' depends on axioms: [propext, Classical.choice, Quot.sound]
+def RiemannHypothesis : Prop :=
+∀ (s : ℂ), riemannZeta s = 0 → (¬∃ n, s = -2 * (↑n + 1)) → s ≠ 1 → s.re = 1 / 2
+'RiemannHypothesis' depends on axioms: [propext, Classical.choice, Quot.sound]
+def RiemannHypothesis : Prop :=
+∀ (s : ℂ), riemannZeta s = 0 → (¬∃ n, s = -2 * (↑n + 1)) → s ≠ 1 → s.re = 1 / 2
+'RiemannHypothesis' depends on axioms: [propext, Classical.choice, Quot.sound]
+'reference_statement' depends on axioms: [propext, Classical.choice, Quot.sound]
+'hasse_statement' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Comparison.equivalent' depends on axioms: [propext, Classical.choice, Quot.sound]
+Comparison.equivalent (hl : Comparison.LogSeries) (he : Comparison.ExpSeries) (hs : Comparison.HasseSeries) :
+  Hasse.RiemannHypothesis ↔ RiemannHypothesis
+Checking the Mathlib 56a00585 binders in RiemannHypothesis
+'matchesPinnedBinders' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking the Mathlib 56a00585 binders in reference.RiemannHypothesis
+'matchesPinnedBinders' depends on axioms: [propext, Classical.choice, Quot.sound]

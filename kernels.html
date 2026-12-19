@@ -1,0 +1,449 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Who checks the checkers? · Zeta Audit</title>
+<meta name="description" content="Follow the RH proof through Lean’s six checker configurations. Inspect the published evidence, test local copies, replay the proof and identify the remaining assumptions.">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="site/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="site/style.css">
+<link rel="stylesheet" href="site/kernels.css">
+<script defer src="site/records.js"></script>
+<script defer src="site/kernels.js"></script>
+</head>
+<body id="top" class="guide">
+<header><div class="wrap head">
+<a class="brand" href="index.html"><img src="site/mark.svg" width="34" height="39" alt="">Zeta Audit</a>
+<nav aria-label="Main"><a class="auditNav" href="index.html">← RH main page</a><a href="index.html#proof">The proof</a><a href="index.html#lean">Lean explorer</a><a href="index.html#kernels">Kernel checks</a></nav>
+<a href="index.html#reproduce" class="button outline">Audit kit ↓</a>
+</div></header>
+<main>
+<section class="wrap guideHero">
+<div><div class="eyebrow"><i></i>A reader’s guide to verification</div>
+<h1>Who checks<br> the <em>checkers?</em></h1>
+<p class="lead">A green tick means a checker accepted a particular proof. How do we know the checker itself is right?</p>
+<div class="actions"><a href="#status" class="button blue">Compare all six ↓</a><a class="sourceLink" href="#meaning">Start the guide ↓</a></div>
+</div>
+<figure class="tree">
+<div class="treeTop"><span>One solution export</span><small>204,583 declaration records</small></div>
+<div class="trunk" aria-hidden="true"></div>
+<div class="branches">
+<a href="#cpp"><b>C++ kernel</b><span>Lean default</span><span>Lean paranoid</span></a>
+<a href="#ports"><b>Other checkers</b><span>lean4lean</span><span>nanoda</span></a>
+<a href="#verified"><b>Related designs</b><span>con-leche</span><span>con-ron</span></a>
+</div>
+<figcaption><b>MIT · COMPACT EDITION</b> <span>7 invocations per machine</span></figcaption>
+</figure>
+</section>
+<section class="wrap assurance" id="status" aria-labelledby="statusTitle">
+<div class="eyebrow"><i></i>Source review · <time datetime="2026-12-19">19 December 2026</time></div>
+<h2 id="statusTitle">What is still unverified?</h2>
+<p class="lead">MIT reports that all six configurations accepted the compact proof. They use five implementations. For every one of them, a gap remains between what we can prove about the checker and what actually happened on the machine.</p>
+<p>The <a href="https://math.mit.edu/~drew/shortgrh/">November runs</a> used Lean 4.35.0. Select a checker to inspect its evidence. <a href="#today">See what has changed since November</a>.</p>
+<table class="assessment" aria-labelledby="statusTitle">
+<thead><tr><th scope="col">Configuration</th><th scope="col">Evidence for the checker</th><th scope="col">What you still have to trust</th></tr></thead>
+<tbody>
+<tr><th scope="row"><a href="#lean-default">Lean default</a><small>C++</small></th><td>The reference kernel replayed the exported proof. The separate module replay also used Lean.</td><td>We found no complete soundness proof for this C++ implementation. You rely on its rules, built-ins and implementation.</td></tr>
+<tr><th scope="row"><a href="#lean-paranoid">Lean paranoid</a><small>C++</small></th><td>Another build of the same kernel changes how memory is allocated.</td><td>The logical checks are shared. Allocator hardening proves neither memory safety nor correctness of the rules.</td></tr>
+<tr><th scope="row"><a href="#lean4lean">lean4lean</a><small>Lean</small></th><td>Parts of the implementation have proofs against an abstract type theory.</td><td>The verification contains unfinished proofs and disputed assumptions. You still rely on the port and its import path.</td></tr>
+<tr><th scope="row"><a href="#nanoda">nanoda</a><small>Rust</small></th><td>An independent implementation ran twice per comparison. We found no complete correctness proof for it.</td><td>You rely on its parser, inductive checks and built-in operations. The logs do not identify the two binaries by hash.</td></tr>
+<tr><th scope="row"><a href="#con-leche">con-leche</a><small>Lean</small></th><td>A theorem gives a set-theoretic model for an environment accepted by the verified checking function.</td><td>The theorem assumes a suitable set universe. It does not certify the actual file read, compiler, runtime or machine.</td></tr>
+<tr><th scope="row"><a href="#con-ron">con-ron</a><small>Rust</small></th><td>A proof links a translation of the Rust core to con-leche, conditional on successful stages.</td><td>You rely on that translation, library models, driver and worker behavior, Rust build and the same model assumptions.</td></tr>
+</tbody>
+</table>
+<div class="introRule"><strong>What this site did</strong><span>Checked records and source files. No local rerun of the compact proof or checker theorems.</span><a href="#limits">Full limits ↓</a></div>
+</section>
+
+<div class="wrap chapter">
+<aside>
+<a class="eyebrow summaryJump" href="#status">↑ Verification status</a>
+<nav class="toc" aria-label="Guide chapters">
+<a href="#meaning">01 &nbsp; Read the claim</a>
+<a href="#test">02 &nbsp; Test a proof</a>
+<a href="#trace">03 &nbsp; Follow the evidence</a>
+<a href="#six">04 &nbsp; Compare checkers</a>
+<a href="#foundations">05 &nbsp; Check the checker</a>
+<a href="#records">06 &nbsp; Verify the records</a>
+<a href="#replay">07 &nbsp; Replay the proof</a>
+<a href="#limits">08 &nbsp; Account for trust</a>
+</nav>
+</aside>
+<div class="reading">
+<noscript><p>All explanations and terminal commands work as text. For local file matching, use the Python command in section 6 or enable JavaScript.</p></noscript>
+<article id="meaning">
+<div class="eyebrow">01 / Meaning</div>
+<h2>Could the wrong theorem pass?</h2>
+<p class="lead">Yes. A perfect checker could approve a perfect proof of the wrong statement.</p>
+<p>Imagine that a typo replaced the last line of RH with <code>s.re = s.re</code>. Every real number equals itself. Lean could prove this immediately, and every sound checker could agree. We would have learned nothing about the zeros of ζ.</p>
+<div class="specimen"><div class="label">The conclusion to look for</div>
+<div><del>s.re = s.re</del><b>→</b><strong>s.re = 1 / 2</strong></div>
+</div>
+<p>Read the <a href="evidence/compact/RiemannZeta.lean">pinned Mathlib definition</a> at lines 185–186. Choose <em>any</em> complex number <em>s</em>. Assume ζ vanishes there. Exclude −2, −4, … and the pole 1. Only then conclude that the horizontal coordinate is ½. Confirm that the quantifier covers every complex number, the cast of the natural number is into ℂ, and division is real division.</p>
+<p>In <a href="evidence/compact/Main.lean">Main.lean, line 4</a>, lowercase <code>riemannHypothesis</code> names a proof. Uppercase <code>RiemannHypothesis</code> is the proposition it must prove. The proof uses declarations from other files. The 13 lines of Main are an entry point.</p>
+<details><summary>How can I see through Lean’s notation?</summary><div>
+<p>Compare the <a href="index.html#lean">Lean explorer</a> with the first 19 lines of <a href="evidence/mit/explicit-statements.out">MIT’s expanded output</a>. Search for <code>Complex.instNatCast</code>, <code>Complex.re</code> and the division on <code>Real</code>. Reprint the statements in a built compact project with <a href="evidence/mit/explicit-statements.lean">this short program</a>. The source replay below compares its output byte for byte. Pretty-printing is another program, so also inspect the declarations and check the equality by unfolding definitions.</p>
+<p>The upstream <a href="evidence/compact/Challenge.lean">challenge</a> imports <a href="evidence/compact/Statements.lean">Statements</a>, which imports Mathlib. The solution shares those definitions. The <a href="checks/ReaderChallenge.lean">new RH-only challenge</a> imports only Mathlib’s zeta module and asks Lean to check the displayed meaning with <code>rfl</code>. Both still rely on that version of Mathlib.</p>
+</div></details>
+<p class="boundary"><strong>Still your judgment</strong> Does the formal ζ describe the function you mean? The <a href="index.html#proof">analytic continuation argument</a> addresses that question. A kernel can check a formalized argument. It cannot infer your intended meaning.</p>
+<div class="sectionNav"><a href="#test">Next section ↓</a></div>
+</article>
+
+<article id="test">
+<div class="eyebrow">02 / A small experiment</div>
+<h2>Watch a proof fail.</h2>
+<p>A tactic helps construct an object called a proof term. The kernel checks the term against the rules of the logic. Think of the difference between finding a solution to a puzzle and checking the completed puzzle against its rules.</p>
+<p>Predict the outcome of each example. They are small enough to check by hand. <code>rfl</code> works when both sides reduce to the same expression.</p>
+<div class="lab">
+<div class="label">Stock Lean 4.33.1 · Recorded locally</div>
+<details><summary><code>1 + 1 = 2 &nbsp; := rfl</code></summary><div>Accepted. Both sides reduce to 2. Lean reports no axioms for this theorem.</div></details>
+<details><summary><code>1 + 1 = 3 &nbsp; := rfl</code></summary><div>Rejected. The type of <code>rfl</code> does not match the proposed equality. Require a nonzero exit and the expected mismatch. Lean may continue after the error using a recovery placeholder. That output does not count as a proof.</div></details>
+<details><summary><code>1 + 1 = 3 &nbsp; := pretend</code></summary><div>Accepted <em>if we first declare</em> <code>axiom pretend : (1 : Nat) + 1 = 3</code>. The proof now follows from that assumption. Lean lists <code>pretend</code> under <code>#print axioms</code>. A policy allowing only the three standard axioms would rule this out.</div></details>
+</div>
+<p>Download the <a href="index.html#reproduce">audit kit</a>, extract it and start in <code>riemann/</code>. Read every script before running it. Install <a href="https://github.com/leanprover/elan">elan</a> for the Lean checks. Use a disposable environment for code you do not trust.</p>
+<pre class="command"><code>elan toolchain install leanprover/lean4:v4.33.1
+./checks/kernel.sh
+./checks/control.sh</code></pre>
+<p>The <a href="checks/kernel.sh">first script</a> rebuilds the small RH definition and replays its declarations and imports into a fresh environment with the official kernel. The three experiments run separately. The <a href="checks/control.sh">second</a> checks that ½ matches the small definition and ⅓ fails. Compare the <a href="evidence/kernel-demo.txt">actual experiment output</a> and <a href="evidence/control.txt">changed-line output</a>.</p>
+<p class="boundary"><strong>What this tests</strong> These examples expose the difference between checking a term and accepting its assumptions. They exercise one toolchain. They neither prove RH nor establish that a checker handles every input correctly.</p>
+<div class="sectionNav"><a href="#trace">Next section ↓</a></div>
+</article>
+
+<article id="trace">
+<div class="eyebrow">03 / Evidence</div>
+<h2>Follow the proof through the checks.</h2>
+<p class="lead">The published compact run concerns five targets at one source revision. Only the first target is Mathlib’s RH.</p>
+<ol class="path">
+<li><h3>Fix the question.</h3><p>The <a href="evidence/compact/comparator.json">configuration</a> names the five targets, the challenge, the solution and the allowed axioms. The challenge’s five <code>sorry</code> placeholders specify what must be supplied. The solution must justify those targets separately.</p>
+<details><summary>Read all five targets</summary><div>
+<ol class="targets">
+<li><code>riemannHypothesis</code> Mathlib’s RH.</li>
+<li><code>riemannZeta_eq_zero_re</code> The same zero condition written out.</li>
+<li><code>LFunction_ne_zero_of_half_lt_re</code> Nonvanishing for Dirichlet L-functions to the right of ½, with a possible pole excluded.</li>
+<li><code>LFunction_eq_zero_re</code> Every zero strictly inside the critical strip has real part ½.</li>
+<li><code>LFunction_eq_zero_re_of_isPrimitive</code> The preceding assertion restricted to primitive characters.</li>
+</ol>
+</div></details></li>
+<li><h3>Build and export.</h3><p>Lean translates notation and tactics into precise terms. Comparator builds the challenge and solution separately in a sandbox and exports declarations reachable from the targets, permitted axioms and required primitives. The export contains the proof and its dependencies. Check machine B’s <a href="evidence/mit-compact.log">lines 1–13 and 2806–2809</a>.</p></li>
+<li><h3>Compare the questions and assumptions.</h3><p>Before running the kernels, <a href="https://github.com/leanprover/lean4/blob/v4.35.0/src/lake/Lake/CLI/Check.lean#L515-L538">Comparator compares the exports and checks axiom use</a>. The success of these stages follows from its control flow and final success. The transcript has no separate message for every internal test.</p>
+<details><summary>What are the three allowed axioms?</summary><div>
+<p><code>propext</code> lets logically equivalent propositions count as equal. <code>Classical.choice</code> picks an element when a type is known to be inhabited. <code>Quot.sound</code> identifies related representatives in a quotient.</p>
+<p>The <a href="evidence/mit/compact-axioms.log">five recorded reports</a> list precisely these three. A theorem can still require explicit inputs. Compare the type of the local <a href="evidence/local.txt">Comparison.equivalent</a>, which takes three series identities, with the published, unconditional <code>riemannHypothesis : RiemannHypothesis</code>.</p>
+</div></details></li>
+<li><h3>Check the solution terms.</h3><p>The kernels run on the solution export. Every configured run must accept. A separate <a href="evidence/mit/compact-replay-leanchecker.results.txt">module replay</a> reports success for 794 source modules, one by one. This uses the official kernel. The six configurations checked the exported dependencies of the targets, so there is no six-way claim about unused declarations.</p></li>
+<li><h3>Cross-check the comparison.</h3><p>MIT also ran <a href="evidence/mit/compact-standalone-con-leche-compare.log">con-leche</a> and <a href="evidence/mit/compact-standalone-con-ron-compare.log">con-ron</a> in separate comparison runs on machine B. Each names five justified targets, including RH. These used other revisions, <code>5dc36dc1</code> and <code>3f22699b</code> respectively. They are additional evidence outside the six bundled checks.</p></li>
+</ol>
+<div class="pins"><span class="label">Published compact run · 26 November 2026</span>
+<p>Proof project <a href="https://github.com/lsernau/grh-lean/tree/72fead102f663d5c7a407964a13dc0cf9d977207/grh-compact"><code>72fead102f663d5c7a407964a13dc0cf9d977207</code></a></p>
+<p>Mathlib <a href="https://github.com/leanprover-community/mathlib4/tree/56a005855ea17e0b0958f73ec801ae140b0a1679"><code>56a005855ea17e0b0958f73ec801ae140b0a1679</code></a></p>
+<p>Lean <a href="https://lean-lang.org/doc/reference/4.35.0/releases/v4.35.0/">4.35.0</a> · <a href="https://math.mit.edu/~drew/shortgrh/">MIT report</a> · <a href="evidence/README.md">File provenance</a></p>
+</div>
+<p class="boundary"><strong>What this excludes</strong> The results concern the compact rewrite. The <a href="https://math.mit.edu/~drew/grh/">original development</a>, the small Hasse file and <code>FromSeries.lean</code> have different evidence. The two Mathlib versions have matching top-level RH definitions in MIT’s comparison. Full equivalence of their libraries was not established.</p>
+<div class="sectionNav"><a href="#six">Next section ↓</a></div>
+</article>
+<article id="six">
+<div class="eyebrow">04 / Independence</div>
+<h2>How independent are six checks?</h2>
+<p class="lead">If two implementations make different mistakes, the second may catch what the first missed. Counting votes alone tells us little about shared mistakes.</p>
+<p>The <a href="https://github.com/leanprover/lean4/blob/v4.35.0/src/CMakeLists.txt#L1033-L1119">release build recipe</a> identifies the sources below. A source revision describes the intended build. The historical log alone cannot prove which executable bytes were running.</p>
+<h3 id="cpp">One kernel, two builds</h3>
+<dl class="tools">
+<dt id="lean-default">Lean default <span>C++ · 4.35.0</span></dt>
+<dd><p>The <a href="https://github.com/leanprover/lean4/blob/eb6cafb7290e8bd5f2937522d8d804f58f02bafc/src/LeanChecker.lean#L60-L90">export reader</a> starts with an empty environment, replays declarations using the <a href="https://github.com/leanprover/lean4/tree/eb6cafb7290e8bd5f2937522d8d804f58f02bafc/src/kernel">reference kernel</a> and separately compares supplied quotient constants with the versions Lean generated. The input is the proof term after elaboration. A faulty tactic can produce a term that fails here.</p>
+<p><strong>Remaining gap.</strong> We have no proof covering the full C++ implementation, including its type checking, computation rules and memory behavior. A correct parser, replay code and standard primitive definitions still matter. The 794-module replay is another use of this kernel.</p></dd>
+<dt id="lean-paranoid">Lean paranoid <span>C++ · 4.35.0</span></dt>
+<dd><p><a href="https://github.com/leanprover/lean4/blob/eb6cafb7290e8bd5f2937522d8d804f58f02bafc/src/CMakeLists.txt#L999-L1003">Different linking and a hardened allocator</a> can expose memory errors that happen to leave the ordinary build running. Both builds run <code>--from-export</code> on the same input.</p>
+<p><strong>Remaining gap.</strong> Both can share a faulty reduction rule, parser, compiler or test for definitional equality. Different allocation behavior cannot rule out memory corruption. Neither run demonstrates that the two binaries came from the advertised source tree.</p></dd>
+</dl>
+<details><summary>Why does the standard prelude matter?</summary><div>
+<p>A kernel can evaluate addition quickly because it knows how ordinary natural numbers work. If the file redefined addition, the shortcut could disagree with the definition. Lean’s maintainers <a href="https://github.com/leanprover/lean4/issues/15908#issuecomment-6379023917">explicitly require the standard prelude</a>. See the <a href="https://github.com/leanprover/lean4/blob/eb6cafb7290e8bd5f2937522d8d804f58f02bafc/src/lake/Lake/CLI/Check.lean#L474-L538">list of primitives and the check against the challenge</a>. This makes the origin of the challenge part of the argument. Two copies of the same wrong definition could match.</p>
+</div></details>
+<h3 id="ports">Two more implementations</h3>
+<dl class="tools">
+<dt id="lean4lean">lean4lean <span>Lean · 456abe50</span></dt>
+<dd><p>This port follows the C++ design. The <a href="https://github.com/Kha/lean4lean/blob/456abe5015fc8f54ea595561fc39523d7733c93f/README.md#building">executable and verification are separate build targets</a>. The 4.35.0 release uses <code>lean4-bundle-4.35</code>, resolved here to <code>456abe50</code>, with a <a href="https://github.com/leanprover/lean4/blob/eb6cafb7290e8bd5f2937522d8d804f58f02bafc/script/lean4lean-minimal-init.sh">linker patch</a>. Its own <a href="https://github.com/Kha/lean4lean/blob/456abe5015fc8f54ea595561fc39523d7733c93f/lean-toolchain">build toolchain</a> is a September nightly.</p>
+<p><strong>Remaining gap.</strong> There are proofs about parts of the checker against a specification. The proof about <a href="https://github.com/Kha/lean4lean/blob/456abe5015fc8f54ea595561fc39523d7733c93f/Lean4Lean/Verify/TypeChecker/WHNF.lean#L6-L8">reducing a recursor</a> ends in <code>sorry</code>. The <a href="https://github.com/Kha/lean4lean/blob/456abe5015fc8f54ea595561fc39523d7733c93f/Lean4Lean/Verify/Axioms.lean#L428-L464">verification assumptions</a> include two equations later <a href="https://github.com/digama0/lean4lean/issues/48">reported false</a>. They describe replacing variables in expressions. The executable can still check proofs, but its acceptance cannot be promoted to a complete correctness theorem. These gaps are in the work on the checker, separate from the axiom list of RH.</p></dd>
+<dt id="nanoda">nanoda <span>Rust · 3a240721 intended bundle</span></dt>
+<dd><p>Nanoda independently implements type checking. We found no complete soundness proof for this <a href="https://github.com/ammkrn/nanoda_lib/tree/3a2407216ee84a75f9e1aead6803d0578be06ae7">Rust checker</a>. The <a href="https://github.com/leanprover/lean4/blob/eb6cafb7290e8bd5f2937522d8d804f58f02bafc/src/lake/Lake/CLI/Check.lean#L644-L660">project setting</a> requests <code>nanoda_bin</code> via the executable search path. <a href="https://github.com/leanprover/lean4/blob/eb6cafb7290e8bd5f2937522d8d804f58f02bafc/src/lake/Lake/CLI/Check.lean#L569-L580">Paranoid mode</a> requests it again from Lean’s binary directory. The transcripts identify neither executable by hash.</p>
+<p><strong>Remaining gap.</strong> Lake <a href="https://github.com/leanprover/lean4/blob/eb6cafb7290e8bd5f2937522d8d804f58f02bafc/src/lake/Lake/CLI/Check.lean#L407-L425">enables fast natural number and string operations</a>, which rely on the <a href="https://github.com/ammkrn/nanoda_lib/issues/68">intended primitives</a>. Under this <a href="https://github.com/ammkrn/nanoda_lib/blob/3a2407216ee84a75f9e1aead6803d0578be06ae7/README.md#configuration-options">configuration</a> an unapproved axiom declaration can be skipped. A dependency on the skipped axiom should fail. This differs from rejecting every file containing an unused axiom. The separate Lake axiom check matters.</p></dd>
+</dl>
+<details><summary>Why does lean4lean report three fewer declarations?</summary><div>
+<p>Both reports show 204,580 for lean4lean and 204,583 for con-leche and con-ron. MIT suggests grouping four quotient records into one. There is direct support for this in the <a href="https://github.com/Kha/lean4lean/blob/456abe5015fc8f54ea595561fc39523d7733c93f/Main.lean#L104-L116">pinned importer</a>. It removes <code>Quot.mk</code>, <code>Quot.lift</code> and <code>Quot.ind</code> and replays <code>Quot</code> using a <a href="https://github.com/Kha/lean4lean/blob/456abe5015fc8f54ea595561fc39523d7733c93f/Lean4Lean/Replay.lean#L219-L221">built-in declaration</a>.</p>
+<p>There is no matching check of the four supplied quotient records in that import path, as <a href="https://github.com/digama0/lean4lean/issues/73">reported upstream</a>. Lean’s own reader performs a post-check. The number printed by lean4lean counts <a href="https://github.com/Kha/lean4lean/blob/456abe5015fc8f54ea595561fc39523d7733c93f/Lean4Lean/Replay.lean#L263-L281">additions during replay</a>. We have not reconciled every record of the 5.17 GB export against the running programs.</p>
+</div></details>
+<h3 id="verified">Two related model proofs</h3>
+<dl class="tools">
+<dt id="con-leche">con-leche <span>Lean · 67f04630</span></dt>
+<dd><p>The <a href="https://github.com/leanprover/con-leche/blob/67f04630d88718e81aa4d07ab64501f68f105398/ConLeche/MainTheorem.lean#L90-L117">model theorem</a> is about a successful call to <code>checkDecls .verified</code> on prepared declarations. The <a href="https://github.com/leanprover/con-leche/blob/67f04630d88718e81aa4d07ab64501f68f105398/Main.lean#L322-L337">driver’s result type</a> pairs a successful environment with a proof that this checking function returns it. This is a real connection between the driver’s code and the theorem.</p>
+<p><strong>Remaining gap.</strong> It takes a model of set theory as a hypothesis. The model theorem begins with declarations. The separate <code>False</code> result covers a specified input pattern. Neither identifies the bytes read at MIT, proves that all of Lake compared the intended challenge, or verifies Lean’s native code generation, arithmetic library and runtime. <code>--verified</code> identifies the checking mode.</p></dd>
+<dt id="con-ron">con-ron <span>Rust · dd8d8218</span></dt>
+<dd><p>The <a href="https://github.com/leanprover/con-ron/blob/dd8d8218892c871276b1e569d3decbb368bba1b6/proof/ConRon/Capstone.lean#L679-L714">capstone theorem</a> follows Rust code translated to Lean, via an intermediate Lean checker, to con-leche’s model. It assumes the file supplies the specified chunks and that every required index gets checked successfully. This gives another execution path through a different language and compiler.</p>
+<p><strong>Remaining gap.</strong> The result is conditional on successful stages. Trust extends to Charon and Aeneas translating Rust faithfully, the <a href="https://github.com/leanprover/con-ron/blob/dd8d8218892c871276b1e569d3decbb368bba1b6/OVERVIEW.md#8-trust">handwritten models of library operations</a> including shared pointers, checked arithmetic, the driver, worker pool, compiler and standard library. The theorem inherits con-leche’s mathematical assumptions. It gives no guarantee of termination or acceptance of every valid proof.</p></dd>
+</dl>
+<p class="boundary"><strong>What the two additional comparisons show</strong> The <a href="#trace">separate MIT runs</a> used different revisions. At those pins, <a href="https://github.com/leanprover/con-leche/blob/5dc36dc15b7bee891a02406b78a8ac816a47baad/ConLeche/MainTheorem.lean#L332-L344">con-leche</a> proves a result about a model of the challenge for a particular modeled command. <a href="https://github.com/leanprover/con-ron/blob/3f22699b8fd370f97fa9a784f7df7c5decf8e100/proof/ConRon/Capstone.lean#L1208-L1264">Con-ron</a> assumes successful modeled stages. MIT’s logs show <code>--jobs=64 --compare</code>. We have not established those hypotheses for the logged executions or proved their equivalence to Lake’s comparison.</p>
+<div class="matrix">
+<div class="label">Recorded acceptance lines · compact edition</div>
+<table><thead><tr><th>Configuration</th><th><a href="evidence/mit/compact-lake-comparator-paranoid-local.log">MIT A</a></th><th><a href="evidence/mit-compact.log">MIT B</a></th></tr></thead>
+<tbody id="lineLookup"></tbody>
+</table>
+<p class="small">Each number is a line in the linked raw file, counting from 1. Both runs ended with exit 0. The order follows the first occurrence of each checker.</p></div>
+<h3 id="today">What has changed since the checks?</h3>
+<p>As of <time datetime="2026-12-19">19 December 2026</time>, the latest stable release we found was <a href="https://github.com/leanprover/lean4/releases/tag/v4.37.1">Lean 4.37.1</a>. Its <a href="https://github.com/leanprover/lean4/blob/6be762c4573d467cf3159beda61a8e74cc269a36/src/lake/Lake/CLI/Check.lean#L869-L878">Lake list</a> still names the same five extras, with these <a href="https://github.com/leanprover/lean4/blob/6be762c4573d467cf3159beda61a8e74cc269a36/src/CMakeLists.txt#L1049-L1145">build targets</a>. The <a href="https://github.com/leanprover/lean4/blob/56b0a1e440f380fdf5b8b18d07a1c244e9175769/src/lake/Lake/CLI/Check.lean#L1171-L1182">development branch on that date</a> temporarily disables the bundled lean4lean and nanoda calls <a href="https://github.com/leanprover/lean4/pull/16903">during kernel changes</a>. Record the revision and the actual list of checks alongside the flags. Keep 4.35.0 for reproducing MIT.</p>
+<ul class="scope">
+<li><strong>Lean default and paranoid</strong> The C++ code has continued to change. Examples include checks on <a href="https://github.com/leanprover/lean4/pull/16512">unbound variables</a> and <a href="https://github.com/leanprover/lean4/pull/16655">constructor environments</a>. These changes do not supply a correctness theorem for either build. A <a href="https://lean-lang.org/doc/reference/latest/releases/v4.32.2/">historical soundness bug</a> was repaired before 4.35.0.</li>
+<li><strong>lean4lean</strong> The 4.37.1 recipe still names the 4.35 tag. A <a href="https://github.com/digama0/lean4lean/pull/49">December change</a> on the original project replaces those two assumptions with <a href="https://github.com/digama0/lean4lean/blob/d0d21c1f65677ea6b6cbf302e3c5f4b5d55c1436/Lean4Lean/Verify/Axioms.lean#L452-L514">new interface axioms</a>. At that revision the <a href="https://github.com/digama0/lean4lean/blob/d0d21c1f65677ea6b6cbf302e3c5f4b5d55c1436/Lean4Lean/Verify/TypeChecker/WHNF.lean#L6-L8">recursor proof is still open</a>. Another <a href="https://github.com/digama0/lean4lean/issues/52">reported problem with a verification axiom</a> concerns a bounded representation. A separate <a href="https://github.com/digama0/lean4lean-model/blob/27fb3b656c0d536469f6817cf277904dee8eb5ca/Lean4LeanModel/Consistency.lean#L47-L49">model project’s consistency goal</a> also has a placeholder at the revision inspected.</li>
+<li><strong>nanoda</strong> The 4.37.1 recipe names <code>8de7e0c4</code>. Upstream reports describe <a href="https://github.com/ammkrn/nanoda_lib/issues/64">acceptance of an invalid nested recursor</a> and <a href="https://github.com/ammkrn/nanoda_lib/issues/97">constructor name collisions</a>. Fixes <a href="https://github.com/ammkrn/nanoda_lib/pull/65">#65</a> and <a href="https://github.com/ammkrn/nanoda_lib/pull/98">#98</a> postdate the 4.35 pin. The latter is visible at <a href="https://github.com/ammkrn/nanoda_lib/blob/7aa17cf6d5aca6a298db935f5a317076db2d1e25/src/inductive.rs#L688-L703">7aa17cf6</a> and postdates the 4.37.1 recipe’s nanoda revision. Reports also concern <a href="https://github.com/ammkrn/nanoda_lib/issues/94">axiom names</a> and <a href="https://github.com/ammkrn/nanoda_lib/issues/96">ambiguous input records</a>. We have not tested these examples on MIT’s binaries.</li>
+<li><strong>con-leche and con-ron</strong> Both the 4.37.1 source pins (<a href="https://github.com/leanprover/con-leche/blob/b39985264357084714510fb740b6bb1bd41d1e67/ConLeche/MainTheorem.lean#L47-L68">b3998526</a> and <a href="https://github.com/leanprover/con-ron/blob/45af676e734c2abdf6d3178f86bdf945b701b963/proof/ConRon/MainTheorem.lean#L112-L141">45af676e</a>) and later upstream revisions (<a href="https://github.com/leanprover/con-leche/blob/2605918cd2ebcb897eb357b29d3a3b7f8298a31e/ConLeche/MainTheorem.lean#L47-L68">2605918c</a> and <a href="https://github.com/leanprover/con-ron/blob/204009c7a601a060ccbbfb5c823013f36bf48591/proof/ConRon/MainTheorem.lean#L113-L145">204009c7</a>) state results for modeled file and comparison commands. They extend coverage to more driver logic. They still depend on <a href="https://github.com/leanprover/con-leche/blob/2605918cd2ebcb897eb357b29d3a3b7f8298a31e/README.md#proofs-about-io">idealized file and I/O behavior</a> and <a href="https://github.com/leanprover/con-ron/blob/204009c7a601a060ccbbfb5c823013f36bf48591/OVERVIEW.md#8-trust">translation and runtime assumptions</a>. Closed reports on the <a href="https://github.com/leanprover/con-leche/issues/28">Lean</a> and <a href="https://github.com/leanprover/con-ron/issues/3">Rust</a> modular schedulers concern a different mode from the single exported solution here.</li>
+</ul>
+<p>These are selected findings from a source review. No exhaustive bug search was performed. We have no evidence that one of these problems affected the compact proof, and no proof excluding every such possibility. We do not transfer the historical results to newer versions.</p>
+<details><summary>Recheck the 35 source files used in this review</summary><div>
+<p>From the audit kit, inspect <a href="evidence/kernel-sources.sha256">the list of hashes and full revision URLs</a> and <a href="scripts/check-sources.py">the download script</a>. The first command needs Python 3.11+, curl and network access. The second uses only the saved copies in <code>.build/kernel-sources/</code>.</p>
+<pre class="command"><code>python3 scripts/check-sources.py
+python3 scripts/check-sources.py --offline</code></pre>
+<p>Require exit 0 and 35 matches. Each file is plain source or documentation. No downloaded code runs. Check a URL and digest independently with curl and <code>shasum -a 256</code>. Read the linked lines. The list freezes the files used for this review. It cannot authenticate the publisher, freeze issue discussions or certify a binary.</p>
+</div></details>
+<p class="boundary"><strong>Shared risk</strong> If everybody checked the wrong export against the wrong specification, all six might agree. That is why the next checks examine the checkers, the inputs and the route from source to export separately.</p>
+<div class="sectionNav"><a href="#foundations">Next section ↓</a></div>
+</article>
+
+<article id="foundations">
+<div class="eyebrow">05 / Foundations</div>
+<h2>Can a checker itself have a proof?</h2>
+<p class="lead">Yes, with a precise scope. The vital property is soundness. An accepted proof must justify its conclusion under the stated assumptions.</p>
+<p>For intuition, think of a model as a dictionary that assigns mathematical meanings to formal symbols and respects their rules. In the set interpretation used here a proof must inhabit the set assigned to its proposition. Falsehood is assigned the empty set, which has no inhabitants.</p>
+<div class="deduction">
+<div><span>Assume</span>A suitable set-theoretic universe exists.</div>
+<div><span>Suppose</span>The verified checking function succeeds.</div>
+<div><span>Conclude</span>The accepted environment has a model in that universe.</div>
+</div>
+<p>This is the shape of <a href="https://github.com/leanprover/con-leche/blob/67f04630d88718e81aa4d07ab64501f68f105398/ConLeche/MainTheorem.lean#L90-L117">ConLeche.model_exists</a> at the release pin. Its companion <code>no_False_declaration</code> proves rejection for files with a specified declaration of <code>False</code>. Consistency rules out a contradiction. Identifying the intended proposition in the model requires reading the interpretation and the definitions too.</p>
+<details><summary>Which assumptions go into that theorem?</summary><div>
+<p><code>[SetTheory V]</code> is an explicit hypothesis of the checker theorem. Its <a href="https://github.com/leanprover/con-leche/blob/67f04630d88718e81aa4d07ab64501f68f105398/ConLeche/SetTheory/Core.lean#L95-L133">interface</a> includes ZF-style set operations and a countable ascending chain of Grothendieck universes. Choice is inherited from the surrounding logic. One construction uses a hypothesis of countably many inaccessible cardinals. This is a sufficient foundation for that model argument. It does not add a fourth axiom to the RH proof term.</p>
+<p>The <a href="https://github.com/leanprover/con-leche/blob/67f04630d88718e81aa4d07ab64501f68f105398/README.md#design-of-the-checker-proof">pinned implementation notes</a> distinguish the pure checking algorithm from the executable’s driver. Reading the intended file, parallel execution, integer arithmetic, compilation and the operating system still matter. A newer theorem on the repository’s main branch would require a separate version check.</p>
+</div></details>
+<details><summary>Does the Rust checker inherit the argument?</summary><div>
+<p>The <a href="https://github.com/leanprover/con-ron/blob/dd8d8218892c871276b1e569d3decbb368bba1b6/proof/ConRon/Capstone.lean#L679-L778">con-ron capstone</a> links a model of Rust code to a related Lean algorithm and to con-leche. This is partial correctness. It concerns a successful run under explicit hypotheses and does not guarantee termination. Inspect the <a href="https://github.com/leanprover/con-ron/blob/dd8d8218892c871276b1e569d3decbb368bba1b6/OVERVIEW.md#31-what-the-theorems-assume">assumptions on inputs and driver behavior</a>. The translation through Aeneas, reading files and scheduling threads remain material dependencies.</p>
+</div></details>
+<details><summary>Does using Lean to check Lean go in a circle?</summary><div>
+<p>A proof written in Lean can establish a mathematical implication about a particular algorithm. To rely on it you need a way to check that proof too. If you ask the very program you distrust to vouch for itself, a shared mistake could survive both checks.</p>
+<p>Inspect the checker theorem’s exact type, its hypotheses and the model it constructs. Then check its proof terms with another implementation whose rules you have examined. A separate build helps test the tools. A separate implementation helps test the logic. Both still require some starting assumptions. We have not performed that independent replay of the checker proofs here.</p>
+<p>There is no defensible numerical probability of error from these six results alone. A mistake shared by the challenge and solution, for example, could survive every run.</p>
+</div></details>
+<details><summary>Can I recheck the checker proofs myself?</summary><div>
+<p>These are additional builds. Use a clean, isolated machine with Git and elan. Review the pinned sources before building. Both proof projects specify Lean 4.35.0-rc3. This is a different question from running the release binaries on RH. Check the hypotheses in the types as well as the axiom lists.</p>
+<pre class="command"><code>set -eu
+git clone https://github.com/leanprover/con-leche.git con-leche-audit
+cd con-leche-audit
+git checkout --detach 67f04630d88718e81aa4d07ab64501f68f105398
+cat lean-toolchain
+lake build ConLeche.MainTheorem
+cat &gt; Inspect.lean &lt;&lt;'LEAN'
+import ConLeche.MainTheorem
+#check ConLeche.model_exists
+#print axioms ConLeche.model_exists
+#check ConLeche.no_False_declaration
+#print axioms ConLeche.no_False_declaration
+LEAN
+lake env lean Inspect.lean</code></pre>
+<p>For con-ron use a separate directory and <a href="https://github.com/leanprover/con-ron/blob/dd8d8218892c871276b1e569d3decbb368bba1b6/OVERVIEW.md#23-building">its pinned Nix instructions</a>. The extraction check asks whether the generated Rust model is current.</p>
+<pre class="command"><code>set -eu
+git clone https://github.com/leanprover/con-ron.git con-ron-audit
+cd con-ron-audit
+git checkout --detach dd8d8218892c871276b1e569d3decbb368bba1b6
+git submodule update --init --recursive
+nix develop --command bash -euc '
+  cargo build --release --locked
+  scripts/setup-aeneas-lean.sh
+  scripts/extract.sh --check
+  cd proof
+  lake build
+'
+cd proof
+cat &gt; Inspect.lean &lt;&lt;'LEAN'
+import ConRon.Capstone
+#check ConRon.Capstone.model_exists
+#print axioms ConRon.Capstone.model_exists
+#check ConRon.Capstone.no_False_declaration
+#print axioms ConRon.Capstone.no_False_declaration
+LEAN
+lake env lean Inspect.lean</code></pre>
+<p>Require successful builds, read the printed hypotheses and investigate any unexpected axiom, especially <code>sorryAx</code>. These commands have not been run here. Even success would still require connecting the verified models to the executed programs.</p>
+</div></details>
+<p class="boundary"><strong>Who checks that proof?</strong> These arguments are formalized in Lean. They make assumptions inspectable and let other implementations review proof terms. They do not give an assumption-free justification of the entire system. A reader must still accept some logic and a way of applying it.</p>
+<div class="sectionNav"><a href="#records">Next section ↓</a></div>
+</article>
+<article id="records">
+<div class="eyebrow">06 / Reproducible here</div>
+<h2>Check the records yourself.</h2>
+<p class="lead">Start with <a href="https://math.mit.edu/~drew/shortgrh/">MIT’s original publication</a>. Obtain a file there and compare it with the copy in the kit. A match means the bytes agree with the recorded digest.</p>
+<div class="lab verify">
+<div class="label">Local file comparison · SHA-256</div>
+<p>Select any of the ten records below, the MIT checksum list, the compact source archive or its Mathlib zeta source. Files stay in this browser. The limit is 4 MiB per file.</p>
+<label class="picker" for="inputs"><strong>Drop records here</strong><span>or choose files from this device</span><input id="inputs" type="file" multiple></label>
+<div id="matchStatus" role="status">No file selected. Nothing has been checked in this browser yet.</div>
+<ul id="results"></ul>
+<button id="saveResults" hidden>Save comparisons ↓</button><button id="empty" hidden>Clear comparisons</button>
+<details><summary>Show expected hashes and original links</summary><div id="digests"></div></details>
+</div>
+<p>For a check outside this page, compare the <a href="https://math.mit.edu/~drew/shortgrh/SHA256SUMS">MIT checksum list</a> against the <a href="evidence/mit/SHA256SUMS">saved copy</a>. Compare from a second computer or ask a colleague to retrieve the same records independently. Obtain the project directly from <a href="https://github.com/lsernau/grh-lean/tree/72fead102f663d5c7a407964a13dc0cf9d977207/grh-compact">the pinned upstream tree</a> too.</p>
+<pre class="command"><code>set -eu
+mkdir -p .build
+base=https://math.mit.edu/~drew/shortgrh
+curl -fLSs "$base/SHA256SUMS" -o .build/mit-sums
+cmp .build/mit-sums evidence/mit/SHA256SUMS
+python3 scripts/audit.py --self-test</code></pre>
+<p>Use Python 3.11 or later. <a href="scripts/audit.py">Read the checker</a> and compare the results with the <a href="evidence/audit.txt">recorded output</a>. It checks the ten hashes, matches the module names against the tarball, reads the five axiom lists and checks both runs’ order, counts, verified modes and reported exits. It also checks the five names in each separate comparison. Six deliberately changed test records must fail. This tests the audit script.</p>
+<details><summary>Download and check all ten records independently</summary><div>
+<pre class="command"><code>set -eu
+mkdir -p .build/receipts
+for name in compact-lake-comparator-paranoid-local.log \
+ compact-lake-comparator-paranoid-remote.log \
+ compact-axioms.log compact-modules.txt \
+ compact-replay-leanchecker.results.txt \
+ compact-standalone-con-leche-compare.log \
+ compact-standalone-con-ron-compare.log \
+ explicit-statements.lean explicit-statements.out exports.sha256
+do
+  curl -fLSs "https://math.mit.edu/~drew/shortgrh/$name" \
+    -o ".build/receipts/$name"
+done
+python3 scripts/audit.py --receipts .build/receipts --self-test</code></pre>
+<p>To bypass the page and its Python script, inspect the raw files with a text editor. Use <code>shasum -a 256</code> or <code>sha256sum</code> and compare the full digests with MIT’s independently obtained list. Machine B’s copy in this kit is named <code>evidence/mit-compact.log</code>.</p>
+<pre class="command"><code>grep -nE 'Running .* kernel|kernel accepts|kernel rejected|solution is okay|Exit status' evidence/mit-compact.log
+head -n 5 evidence/mit/compact-axioms.log
+wc -l evidence/mit/compact-replay-leanchecker.results.txt</code></pre>
+<p>Expect seven acceptances from six configurations, final success and exit 0. Check the five theorem names and three axioms. Counting 794 rows is only a quick diagnostic. The Python script checks uniqueness, successful results and equality of the module sets too.</p>
+</div></details>
+<p class="boundary"><strong>What a digest cannot tell you</strong> Someone who substituted a file and its expected digest together could fool a local comparison. A perfect copy of a false report would also match. An independent proof replay removes the need to accept the report as a substitute for execution.</p>
+<div class="sectionNav"><a href="#replay">Next section ↓</a></div>
+</article>
+
+<article id="replay">
+<div class="eyebrow">07 / Independent execution</div>
+<h2>Choose what to reproduce.</h2>
+<p class="lead">Each route answers a different question. For the strongest comparison, run both the exported proof and a fresh source build, then vary the challenge.</p>
+<div class="notice"><strong>Before running any large check</strong>
+<p>Use an unprivileged account on an isolated, disposable Linux machine with no secrets or mounted personal directories. Review third-party code and all commands first. Prepare Git, Bash, Python 3.11+, tar, diff, curl, zstd, GNU SHA-256 tools, elan and working bubblewrap namespaces. Keep the sandbox enabled. Dependency fetching, preliminary Lake builds and auxiliary commands execute outside Comparator’s sandbox.</p>
+<p>The <a href="https://math.mit.edu/~drew/shortgrh/">MIT compact runs</a> took over two hours on each host. One had 128 GB RAM. This is an observation, not a minimum. The export path alone writes over 6 GB of files before toolchains and any temporary copies. Source builds require substantial additional space.</p></div>
+<pre class="command"><code>elan toolchain install leanprover/lean4:v4.35.0
+lean +leanprover/lean4:v4.35.0 --version
+bwrap --version</code></pre>
+<details><summary>How can I check the toolchain itself?</summary><div>
+<p>Inspect the <a href="https://github.com/leanprover/lean4/releases/tag/v4.35.0">release</a> and its <a href="https://api.github.com/repos/leanprover/lean4/releases/tags/v4.35.0">asset metadata</a>. For the official Linux x86-64 archive only, compare the following digest before using the package. Verify the digest from an independent channel. The check covers the archive, so a separate elan installation must still be compared with the extracted binaries.</p>
+<pre class="command"><code>set -eu
+archive=lean-4.35.0-linux.tar.zst
+curl -fLSs "https://github.com/leanprover/lean4/releases/download/v4.35.0/$archive" -o "$archive"
+echo "7289597a44543246c9227b8cae501767e095ce17f6d448b95fc4a8dc97268f6d  $archive" | sha256sum -c -
+tar --zstd -xf "$archive"
+prefix=$(lean +leanprover/lean4:v4.35.0 --print-prefix)
+for tool in lean lake leanexport leanchecker leanchecker-paranoid lean4lean nanoda_bin con-leche con-ron
+do
+  cmp "$prefix/bin/$tool" "lean-4.35.0-linux/bin/$tool"
+done</code></pre>
+<p>To vary the supply chain, use the <a href="https://github.com/leanprover/lean4/tree/v4.35.0">Lean source release</a> and <a href="https://github.com/leanprover/lean4/blob/v4.35.0/doc/make/index.md">build instructions</a> on another machine. Review the external checker targets in the <a href="https://github.com/leanprover/lean4/blob/v4.35.0/src/CMakeLists.txt#L1033-L1119">build configuration</a>. Record compilers, runtime libraries, revisions and binary digests. Source builds still rely on a bootstrap compiler. Different binaries can be legitimate, so investigate differences before drawing any conclusion.</p>
+</div></details>
+
+<h3>Route A · Check the published terms</h3>
+<p>Use MIT’s two exported files as input to a fresh judge. This bypasses the proof source build. You rely on the exports representing the right question and answer.</p>
+<pre class="command"><code>./scripts/exports.sh</code></pre>
+<p>The <a href="scripts/exports.sh">export script</a> verifies the compressed files against the published hashes, decompresses them, verifies both sizes and <a href="evidence/mit/exports.sha256">uncompressed hashes</a>, then uses <a href="https://github.com/leanprover/lean4/blob/v4.35.0/src/lake/Lake/CLI/Check.lean#L687-L746">Comparator’s two input flags</a> with the original configuration. The challenge is 354,827,875 bytes and the solution 5,172,274,528 bytes after decompression. These large files are external.</p>
+<details><summary>Run the same final command by hand</summary><div>
+<p>Start in the export folder printed by the script with the verified files, <code>comparator.json</code> and pinned <code>lean-toolchain</code>. Inspect <a href="scripts/judge.sh">the judge wrapper</a> before running.</p>
+<pre class="command"><code>set -eu
+ulimit -s unlimited
+export PATH="$(lean --print-prefix)/bin:$PATH"
+lake comparator --paranoid \
+  --challenge-from-export "$PWD/challenge.ndjson" \
+  --solution-from-export "$PWD/solution.ndjson"</code></pre>
+<p>Keep the exit code and full transcript. A zero exit on fresh inputs is new evidence about those inputs. The archive comparison does not establish that the submitted source produced them.</p>
+</div></details>
+
+<details><summary>Repeat the two extra challenge comparisons</summary><div>
+<p>These are the <a href="https://github.com/leanprover/con-leche/tree/5dc36dc15b7bee891a02406b78a8ac816a47baad">con-leche</a> and <a href="https://github.com/leanprover/con-ron/tree/3f22699b8fd370f97fa9a784f7df7c5decf8e100">con-ron</a> source revisions corresponding to MIT’s short IDs. Build them in separate clean folders from the verified export directory, with elan and a Rust toolchain available. The arguments below use our filenames. Direct checkers run outside Comparator’s sandbox.</p>
+<pre class="command"><code>set -eu
+git clone https://github.com/leanprover/con-leche.git compare-leche
+git -C compare-leche checkout --detach 5dc36dc15b7bee891a02406b78a8ac816a47baad
+(cd compare-leche &amp;&amp; lake build con-leche)
+git clone https://github.com/leanprover/con-ron.git compare-ron
+git -C compare-ron checkout --detach 3f22699b8fd370f97fa9a784f7df7c5decf8e100
+(cd compare-ron &amp;&amp; cargo build --release --locked)
+compare-leche/.lake/build/bin/con-leche --jobs=64 --compare challenge.ndjson solution.ndjson
+compare-ron/target/release/con-ron --jobs=64 --compare challenge.ndjson solution.ndjson</code></pre>
+<p>Require exit zero from each tool, verified mode, and a line justifying each of the five target names. Match the names to the configuration yourself. The separate comparisons reduce reliance on Comparator’s statement matching. They share the input files and related checker designs.</p>
+</div></details>
+<h3>Route B · Rebuild from source</h3>
+<p>The <a href="scripts/replay.sh">source script</a> compares a new checkout to all files in the compact tarball. The preparation step only fetches and inspects source. The second command makes a new checkout and skips the official Mathlib cache command.</p>
+<pre class="command"><code>./scripts/replay.sh published --prepare
+./scripts/replay.sh published --from-source</code></pre>
+<p>Use a host with empty caches and no shared build directories. Inspect the build log to ensure dependencies actually compiled. The normal <code>published</code> route in the main page requests Mathlib’s cache. Both use a prebuilt Lean toolchain unless you provide another build. Preliminary compilation can be reused by the judge.</p>
+<details><summary>Can I tie the rebuilt source to the exact export bytes?</summary><div>
+<p>From the successful build folder, enter <code>grh-compact/</code>. Recreate the export target order recorded in machine B’s log, including quotient operations and kernel primitives. Check the commands against <a href="https://github.com/leanprover/lean4/blob/v4.35.0/src/lake/Lake/CLI/Check.lean#L473-L538">the pinned export logic</a>. Run only inside the isolated machine. This additional manual step runs outside Comparator’s sandbox.</p>
+<pre class="command"><code>set -eu
+lake build Challenge Main
+set -- Quot Quot.mk Quot.lift Quot.ind riemannHypothesis \
+  riemannZeta_eq_zero_re LFunction_ne_zero_of_half_lt_re \
+  LFunction_eq_zero_re LFunction_eq_zero_re_of_isPrimitive \
+  propext Quot.sound Classical.choice Nat.add Nat.sub Nat.mul \
+  Nat.pow Nat.gcd Nat.div Nat.mod Nat.beq Nat.ble Nat.land \
+  Nat.lor Nat.xor Nat.shiftLeft Nat.shiftRight String.ofList \
+  Char.ofNat List eagerReduce Nat String String.mk Char \
+  optParam autoParam semiOutParam outParam
+lake env leanexport Challenge -- "$@" &gt; ../challenge.ndjson
+lake env leanexport Main -- "$@" &gt; ../solution.ndjson
+cd ..
+sha256sum challenge.ndjson solution.ndjson</code></pre>
+<p>Compare both digests with <a href="evidence/mit/exports.sha256">the challenge and compact solution rows</a>. Byte identity is a stronger reproducibility target than the same verdict. If a digest differs, preserve both outputs and investigate toolchains, dependency revisions, target order and serialization. Never silently substitute the expected digest.</p>
+</div></details>
+
+<details><summary>Repeat the module-by-module replay</summary><div>
+<p>In the built <code>grh-compact/</code> directory, use the Lean installation from the project. This slower sequential variant runs the official checker once per module. MIT recorded timings for each job. Your times and order can differ.</p>
+<pre class="command"><code>set -eu
+find src -type f -name '*.lean' | sed 's|^src/||;s|\.lean$||;s|/|.|g' | LC_ALL=C sort &gt; ../modules.txt
+test "$(wc -l &lt; ../modules.txt)" -eq 794
+: &gt; ../modules-ok.txt
+lake env bash -euc '
+  while IFS= read -r mod; do
+    leanchecker "$mod" &lt;/dev/null
+    echo "$mod" &gt;&gt; ../modules-ok.txt
+  done &lt; ../modules.txt
+'
+cmp ../modules.txt ../modules-ok.txt</code></pre>
+<p>Also compare the sorted names with the <a href="evidence/mit/compact-modules.txt">published module list</a>. A failed job needs investigation. The default <a href="https://github.com/leanprover/lean4/blob/v4.35.0/src/LeanChecker.lean#L92-L142">leanchecker</a> replays declarations using the imported environment and can match module prefixes. It is the same kernel as before.</p>
+</div></details>
+<h3>Route C · Supply your own question</h3>
+<p>Read <a href="checks/ReaderChallenge.lean">the independent RH-only challenge</a> and <a href="checks/reader.json">its one-target configuration</a>. Require a match to the explicit wording by <code>rfl</code>. Comparator must still match the proof to the named Mathlib proposition.</p>
+<pre class="command"><code>./scripts/replay.sh reader --prepare
+./scripts/replay.sh reader --from-source</code></pre>
+<p>This extra run tests one target. Expect different export sizes. For a test with an intended failure, work in the prepared directory, change only the displayed <code>1 / 2</code> in <code>ReaderChallenge.lean</code> to <code>1 / 3</code> and run <code>lake build ReaderChallenge</code>. Verify the original challenge compiles first. The revised equality should fail at <code>rfl</code>. That failure tests the wording check, before any six-way replay.</p>
+
+<div class="notice"><strong>Read the outcome before calling it a pass</strong>
+<p>In the printed work folder inspect <code>targets.json</code>, <code>command.txt</code>, <code>tools.sha256</code>, <code>version.txt</code>, <code>sandbox.txt</code>, <code>comparator.log</code> and <code>exit.txt</code>. Keep the inputs and the logs together. Require exit 0 and all seven expected acceptances in order, verified modes for both related checkers and final judge success. For a source run, also inspect the build, axiom and statement files.</p>
+<p>A timeout, insufficient memory, unavailable sandbox, missing log or nonzero exit means <strong>no successful replay</strong>. Determine whether a logical check rejected the input or the program could not finish. Do not turn either outcome into a claim that RH is false.</p></div>
+<div class="sectionNav"><a href="#limits">Next section ↓</a></div>
+</article>
+<article id="limits">
+<div class="eyebrow">08 / Remaining assumptions</div>
+<h2>Where does trust end?</h2>
+<p class="lead">There is no assumption-free result. For a fixed, correctly identified statement and proof, one sound checker faithfully executed on them is sufficient. The difficulty is knowing that these conditions hold.</p>
+<div class="ledger">
+<section><h3>Meaning</h3><p><strong>You must judge</strong> that the formal number systems, ζ, quantifiers and exclusions express the mathematical claim. Read the expanded statement. Redo the continuation argument independently. A correct proof of a different theorem cannot settle this.</p></section>
+<section><h3>Logic</h3><p><strong>You must accept</strong> the chosen rules of reasoning and the permitted axioms. To rely on a checker’s model proof, also examine its stronger explicit hypotheses. These are separate decisions.</p></section>
+<section><h3>Inputs and comparison</h3><p><strong>You must establish</strong> that the term checked has the target you inspected, with the intended dependencies. Inspect or replace the challenge, compare the export bytes and repeat the comparison with another implementation. Every checker could receive the same wrong file.</p></section>
+<section><h3>Execution</h3><p><strong>You still rely on</strong> faithful translation and execution of at least one checking path. That includes parsing, any unverified driver code, runtime libraries, compilers, the operating system and hardware. Repeat with independently obtained tools on a second machine. Compare logs, versions and inputs.</p></section>
+<section><h3>Provenance</h3><p><strong>If you rely on historical runs</strong>, you rely on the publishers’ records and their association with the named source. A new replay lets you make a narrower claim about the exact files and programs you personally ran.</p></section>
+</div>
+<h3>What has actually been reproduced?</h3>
+<ul class="scope">
+<li><strong>Published by MIT</strong> Two complete compact comparisons, the module replay, axiom reports and two separate export comparisons. The <a href="https://math.mit.edu/~drew/shortgrh/">original report</a> also records an incomplete run for the different, readable edition.</li>
+<li><strong>Checked for this site</strong> We checked ten records, matched 35 <a href="evidence/kernel-sources.sha256">checker source files</a> online and offline, and compared the compact source with its Git tree. We checked the small definition and the conditional comparison in Lean 4.33.1, ran negative controls and prepared three source configurations.</li>
+<li><strong>Still external or pending here</strong> Independent verification of the bytes of the actual MIT executables, the large proof exports, kernel runs and standalone comparison commands, an independent toolchain rebuild, rechecking the checker theorems, the RH-only challenge run and the new continuation build. The three series identities in the <a href="checks/Equivalence.lean">standalone comparison</a> remain Lean hypotheses, with a <a href="EQUIVALENCE.md">mathematical proof</a>.</li>
+</ul>
+<p class="boundary"><strong>A defensible conclusion</strong> MIT reports multiple checks of the compact proof of Mathlib’s RH. You can compare the evidence, rerun the terms, rebuild the source and scrutinize the checker proofs separately. Say which of those you did, on which files, and which assumptions you retained.</p>
+<div class="sectionNav"><a href="#top">Return to guide ↑</a></div>
+</article>
+<div class="actions"><a class="button blue" href="index.html#reproduce">Get the audit kit ↓</a><a class="sourceLink" href="#top">Back to top ↑</a></div>
+</div></div>
+</main>
+<footer class="wrap"><a class="brand" href="index.html"><img src="site/mark.svg" alt="" width="28" height="32">Zeta Audit</a><a href="index.html">RH main page</a><a href="#status">Verification status</a><a href="evidence/README.md">Provenance</a><a href="https://github.com/nasqret/riemann">GitHub ↗</a></footer>
+<div id="toast" role="status"></div>
+</body></html>
