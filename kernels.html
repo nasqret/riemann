@@ -67,6 +67,7 @@
 <a href="#records">06 &nbsp; Verify the records</a>
 <a href="#replay">07 &nbsp; Replay the proof</a>
 <a href="#limits">08 &nbsp; Account for trust</a>
+<a href="#self-verification">09 &nbsp; Can we eliminate trust?</a>
 </nav>
 </aside>
 <div class="reading">
@@ -227,7 +228,7 @@ python3 scripts/check-sources.py --offline</code></pre>
 <details><summary>Does using Lean to check Lean go in a circle?</summary><div>
 <p>A proof written in Lean can establish a mathematical implication about a particular algorithm. To rely on it you need a way to check that proof too. If you ask the very program you distrust to vouch for itself, a shared mistake could survive both checks.</p>
 <p>Inspect the checker theorem’s exact type, its hypotheses and the model it constructs. Then check its proof terms with another implementation whose rules you have examined. A separate build helps test the tools. A separate implementation helps test the logic. Both still require some starting assumptions. We have not performed that independent replay of the checker proofs here.</p>
-<p>There is no defensible numerical probability of error from these six results alone. A mistake shared by the challenge and solution, for example, could survive every run.</p>
+<p>There is no defensible numerical probability of error from these six results alone. A mistake shared by the challenge and solution, for example, could survive every run. <a href="#self-verification">Chapter 9 explains the limits of self-verification</a>.</p>
 </div></details>
 <details><summary>Can I recheck the checker proofs myself?</summary><div>
 <p>These are additional builds. Use a clean, isolated machine with Git and elan. Review the pinned sources before building. Both proof projects specify Lean 4.35.0-rc3. This is a different question from running the release binaries on RH. Check the hypotheses in the types as well as the axiom lists.</p>
@@ -435,10 +436,87 @@ cmp ../modules.txt ../modules-ok.txt</code></pre>
 <h3>What has actually been reproduced?</h3>
 <ul class="scope">
 <li><strong>Published by MIT</strong> Two complete compact comparisons, the module replay, axiom reports and two separate export comparisons. The <a href="https://math.mit.edu/~drew/shortgrh/">original report</a> also records an incomplete run for the different, readable edition.</li>
-<li><strong>Checked for this site</strong> We checked ten records, matched 35 <a href="evidence/kernel-sources.sha256">checker source files</a> online and offline, and compared the compact source with its Git tree. We checked the small definition and the conditional comparison in Lean 4.33.1, ran negative controls and prepared three source configurations.</li>
+<li><strong>Checked for this site</strong> We checked ten records, matched 35 <a href="evidence/kernel-sources.sha256">checker source files</a> online and offline, and compared the compact source with its Git tree. We checked the small definition and the conditional comparison in Lean 4.33.1, ran negative controls and prepared three source configurations. We also replayed <a href="evidence/loeb.txt">the logical argument in chapter 9</a> using Lean 4.33.1.</li>
 <li><strong>Still external or pending here</strong> Independent verification of the bytes of the actual MIT executables, the large proof exports, kernel runs and standalone comparison commands, an independent toolchain rebuild, rechecking the checker theorems, the RH-only challenge run and the new continuation build. The three series identities in the <a href="checks/Equivalence.lean">standalone comparison</a> remain Lean hypotheses, with a <a href="EQUIVALENCE.md">mathematical proof</a>.</li>
 </ul>
 <p class="boundary"><strong>A defensible conclusion</strong> MIT reports multiple checks of the compact proof of Mathlib’s RH. You can compare the evidence, rerun the terms, rebuild the source and scrutinize the checker proofs separately. Say which of those you did, on which files, and which assumptions you retained.</p>
+<div class="sectionNav"><a href="#self-verification">Next section ↓</a></div>
+</article>
+
+<article id="self-verification">
+<div class="eyebrow">09 / Foundations of trust</div>
+<h2>Can we eliminate trust altogether?</h2>
+<p class="lead">No. We can check a particular proof of RH and verify that a program follows its rules. Even then, we have to ask why those rules deserve our trust.</p>
+<p>In <a href="#test">our first experiment</a>, Lean rejected a proposed proof of <code>1&nbsp;+&nbsp;1&nbsp;=&nbsp;3</code>. Once we added that same equality as an axiom, Lean accepted a proof that cited it. The checker did its job both times.</p>
+<div class="ledger distinctions">
+<section><h3>One proof</h3><p>Does this particular sequence of steps obey the rules? You can inspect a finite proof or replay it with another checker.</p></section>
+<section><h3>One program</h3><p>Does every successful check correspond to a derivation under those rules? This is a question about implementation correctness.</p></section>
+<section><h3>One theory</h3><p>Can those rules ever derive a contradiction? This is the question of consistency. Soundness asks more. It requires the conclusions to hold in the intended interpretation.</p></section>
+</div>
+
+<h3>Where Gödel draws the line</h3>
+<p>Call our theory <em>T</em>. Assume it is consistent, its axioms can be mechanically enumerated and it has enough arithmetic to describe its own proofs. Use the usual encoding of provability, with the <a href="https://plato.stanford.edu/entries/goedel-incompleteness/">standard derivability conditions</a>. A finite proof can be represented by a number, so <em>T</em> can express a claim about all of its proofs.</p>
+<figure class="consistency">
+<figcaption>Gödel’s second incompleteness theorem</figcaption>
+<div role="math" aria-label="T does not prove its own consistency">T ⊬ Con(T)</div>
+<p>If <em>T</em> is consistent, it cannot prove the standard statement “There is no proof of a contradiction in <em>T</em>.”</p>
+</figure>
+<p>Suppose <em>T</em> could guarantee that all its own theorems are true. Apply that guarantee just to a contradiction. It would follow that <em>T</em> cannot prove a contradiction, precisely the guarantee ruled out above. A stronger theory can sometimes prove the consistency of a weaker one. We then have to account for the stronger theory’s assumptions.</p>
+<p><strong>Gödel’s theorem does not show that RH is independent of <em>T</em>.</strong> Checking a proof of RH does not require proving that every possible proof in the system is trustworthy.</p>
+
+<h3>Can we ask for a guarantee just for RH?</h3>
+<p>Write <strong>□P</strong> for the sentence “<em>T</em> has a proof of <em>P</em>.” The box refers to formal provability. It says nothing about whether a particular computer printed “accepted.”</p>
+<p><a href="https://plato.stanford.edu/entries/logic-provability/">Löb’s theorem</a> says that if <em>T</em> proves the implication <strong>□P → P</strong>, then <em>T</em> already proves <em>P</em>. Try two choices for <em>P</em>.</p>
+<div class="lab reflection">
+<div class="label">Choose a sentence for P</div>
+<div class="switch" id="reflectCases" role="group" aria-label="Choose the sentence in Löb’s theorem" hidden>
+<button type="button" aria-controls="reflectRH" aria-pressed="true">RH</button>
+<button type="button" aria-controls="reflectFalse" aria-pressed="false">Contradiction (⊥)</button>
+</div>
+<div class="instances" aria-live="polite" aria-atomic="true">
+<div id="reflectRH">
+<div class="inference" role="math" aria-label="If T proves that provability of RH implies RH, then T proves RH"><span>T ⊢ (□RH → RH)</span><small>implies</small><span>T ⊢ RH</span></div>
+<p><strong>Take P to be RH.</strong> To establish “if RH is provable here, then RH holds” inside this theory is already enough to establish RH. Löb’s theorem supplies the implication between these two tasks. You still need a proof of the premise.</p>
+</div>
+<div id="reflectFalse">
+<div class="inference" role="math" aria-label="If T proves its own consistency, then T proves a contradiction"><span>T ⊢ (□⊥ → ⊥)</span><small>implies</small><span>T ⊢ ⊥</span></div>
+<p><strong>Take P to be a contradiction, written ⊥.</strong> The formula <strong>□⊥ → ⊥</strong> means “there is no proof of a contradiction.” If <em>T</em> proved this, Löb’s theorem would give a proof of a contradiction in <em>T</em>. A consistent theory cannot do that. This gives Gödel’s second theorem.</p>
+</div>
+</div>
+<p class="small">Read <strong>T ⊢ P</strong> from the outside as “<em>T</em> proves <em>P</em>.” The symbol <strong>□P</strong> expresses provability inside the theory.</p>
+</div>
+<details><summary>Follow the argument in four steps</summary><div>
+<p>Suppose <em>T</em> proves <strong>□P → P</strong>. Each step below describes a derivation in <em>T</em>. You can match the names to <a href="checks/Loeb.lean">the Lean proof</a>.</p>
+<ol class="loebSteps">
+<li><strong>Construct a sentence that refers to its own proof.</strong> The diagonal lemma gives a sentence <em>D</em> equivalent in <em>T</em> to “if <em>D</em> is provable, then <em>P</em>.” In symbols, <strong>D ↔ (□D → P)</strong>. The Lean example takes both directions as the input <code>diagonal</code>.</li>
+<li><strong>Reason about that proof.</strong> From the forward direction, the derivability rules give <strong>□D → □(□D → P)</strong>. Provability respects implication, so <strong>□D → (□□D → □P)</strong>. These are <code>lift</code> and <code>underBox</code>.</li>
+<li><strong>Use the proposed guarantee.</strong> The rule <code>quoteBox</code> gives <strong>□D → □□D</strong>. Combining this with step 2 gives <strong>□D → □P</strong>. Our original assumption then gives <strong>□D → P</strong>, called <code>toP</code>.</li>
+<li><strong>Return to the sentence.</strong> The backward direction from step 1 now gives a proof of <em>D</em>. The rule <code>quoteProof</code> turns that proof into a proof of <strong>□D</strong>. Apply <code>toP</code> once more to obtain <em>P</em>.</li>
+</ol>
+</div></details>
+
+<h3>Check the logical step in Lean</h3>
+<p>The <a href="checks/Loeb.lean" download>standalone Lean file ↓</a> proves the argument above for any theory supplied with the required rules. Here is the entire deduction of the consistency limit from Löb’s theorem. The word <code>bottom</code> represents a contradiction. <code>T.imp</code> builds an implication and <code>T.box</code> adds the provability symbol □.</p>
+<pre class="command"><code id="loebExcerpt">theorem noSelfConsistency (bottom : S) (consistent : ¬ T.proves bottom) :
+    ¬ T.proves (T.imp (T.box bottom) bottom) :=
+  fun claimed => consistent (loeb T bottom claimed)</code></pre>
+<p>Read the final line from the inside out. Suppose we had the claimed consistency proof. Applying <code>loeb</code> would produce a contradiction in <em>T</em>. The hypothesis <code>consistent</code> rules that out.</p>
+<details><summary>Run the proof and inspect every hypothesis</summary><div>
+<p>From the extracted <a href="index.html#reproduce">audit kit</a> with Lean 4.33.1 installed, run the commands below. The file needs no Mathlib.</p>
+<pre class="command"><code>set -e
+mkdir -p .build/checks
+export LEAN_PATH="$PWD/.build"
+lean --version
+lean -o .build/checks/Loeb.olean checks/Loeb.lean
+leanchecker --fresh --verbose checks.Loeb</code></pre>
+<p>Require exit 0. Compare with <a href="evidence/loeb.txt">the recorded output</a>. Read <code>#print Theory</code> for the rules, <code>#check</code> for each theorem’s inputs and <code>#print axioms</code> for its axiom dependencies. The fresh replay uses the same Lean installation.</p>
+<p>Both theorems report no axioms. Their types still require a <code>Theory</code> containing the implication rules, derivability conditions and a diagonal lemma. The second explicitly assumes consistency. This file does not construct an encoding of Lean’s own proofs, verify those hypotheses for Lean or prove the consistency of Lean.</p>
+</div></details>
+
+<h3>How far can we go with this proof?</h3>
+<p>For the published RH claim, start with the <a href="index.html#lean">exact statement</a>. The <a href="evidence/mit/compact-axioms.log">recorded proof</a> uses three axioms, <code>propext</code>, <code>Classical.choice</code> and <code>Quot.sound</code>. Inspect <a href="#trace">what they mean</a>, compare the challenge with the solution, then <a href="#replay">replay the exported terms and rebuild the source</a>. These checks can reduce reliance on an author, a historical log or a particular program.</p>
+<p>We can also study the checker itself. For instance, <a href="#foundations">con-leche’s model theorem</a> takes a suitable set theory as an explicit input. This is how a proof about a checker can coexist with Gödel’s limit. Separately, we still need evidence that the actual executable ran the intended algorithm on the right bytes. A compiler proof could connect a program to a model of its machine code. Whether the physical machine followed that model remains a separate question.</p>
+<p class="boundary"><strong>What a careful reader can conclude</strong> A proof of RH can be complete relative to stated foundations. You can demand the precise statement, proof terms, checking rules and reproducible evidence for each run. You still have to judge the foundations, the meaning of the statement and the reliability of the checks you choose to rely on.</p>
 <div class="sectionNav"><a href="#top">Return to guide ↑</a></div>
 </article>
 <div class="actions"><a class="button blue" href="index.html#reproduce">Get the audit kit ↓</a><a class="sourceLink" href="#top">Back to top ↑</a></div>

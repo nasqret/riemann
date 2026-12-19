@@ -154,3 +154,29 @@
   .assessment tbody tr:hover{background:transparent}
   .tools dt{flex-wrap:wrap}
 }
+
+/* The final chapter uses ordinary text for formulas, including offline. */
+.guide .distinctions h3{font-size:24px}
+.consistency{margin:28px 0;padding:24px 30px;background:#edf1fb;border-radius:8px;text-align:center}
+.consistency figcaption{margin:0;color:#244aab;letter-spacing:.04em}
+.consistency div{font:450 clamp(33px,4vw,47px)/1.2 var(--serif);margin:18px 0;letter-spacing:-.04em}
+.consistency p{max-width:530px;margin:auto;color:#223659}
+.reflection .switch{margin:15px 0;gap:6px}
+.reflection .switch[hidden]{display:none}
+.reflection .switch button{font:550 16px/1.35 "DM Sans",sans-serif;border:1px solid #c1cde5;padding:8px 15px}
+.reflection button[aria-pressed=true]{border-color:var(--blue)}
+.inference{display:flex;align-items:center;gap:18px;justify-content:center;flex-wrap:wrap;font:450 26px/1.4 var(--serif);padding:17px 10px;background:#edf1fb;color:#183aa5;border-radius:6px}
+.inference small{font:13px var(--mono);color:#445574}
+.reflection .small{border-top:1px solid var(--line);margin:18px 0 0;padding-top:14px}
+.loebSteps{padding-left:22px}
+.loebSteps li{padding-left:6px;margin:12px 0}
+.loebSteps li::marker{font:15px var(--mono);color:var(--blue)}
+@media(max-width:600px){
+  .consistency{padding:20px 14px}
+  .reflection .switch button{font-size:14px;padding:8px 11px}
+  .inference{flex-direction:column;gap:5px;font-size:23px}
+}
+@media print{
+  #reflectCases{display:none}
+  .instances>div[hidden]{display:block!important}
+}

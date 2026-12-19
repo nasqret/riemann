@@ -51,6 +51,19 @@ Start with these small checks. The first uses Python alone. It verifies the ten 
 
 See [published logs and pins](evidence/README.md) for what was downloaded and [the replay guide](kernels.html#replay) for prerequisites, comparison commands and expected results. File comparison in the browser runs locally with Web Crypto. The page makes no network requests for selected files. The [guide test](scripts/test-kernels.js) exercises chapter navigation, file rejection and layout.
 
+## Can we eliminate trust altogether?
+
+[Chapter 9](https://nasqret.github.io/riemann/kernels.html#self-verification) separates checking one proof, verifying a program against its rules and proving a theory consistent. [Loeb.lean](checks/Loeb.lean) checks Löb’s argument and its consistency corollary from explicit derivability rules and a diagonal lemma. See the [printed hypotheses and replay](evidence/loeb.txt). Both proofs have empty axiom reports. They require the structure supplied as an argument. This example does not establish those premises for Lean or prove RH.
+
+Run from the repository root or extracted kit with the pinned Lean 4.33.1 toolchain.
+
+    set -e
+    mkdir -p .build/checks
+    export LEAN_PATH="$PWD/.build"
+    lean --version
+    lean -o .build/checks/Loeb.olean checks/Loeb.lean
+    leanchecker --fresh --verbose checks.Loeb
+
 ## Read the evidence in order
 
 | Question | File | Scope |

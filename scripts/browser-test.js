@@ -5,6 +5,7 @@ const q=s=>document.querySelector(s),list=s=>Array.from(document.querySelectorAl
 check(list('.math').length===list('.katex').length,'math');
 check(list('#verdicts summary').length===6,'verdicts');
 check(q('header .auditNav').getAttribute('href')==='kernels.html','kernel guide link');
+check(q('#kernels a[href="kernels.html#self-verification"]'),'final chapter link');
 check(q('a.trustGuide').getAttribute('href')==='kernels.html#status','status table link');
 for(const row of list('#verdicts details')){
   const id=row.querySelector('summary span').textContent.toLowerCase().replace(' ','-');

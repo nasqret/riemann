@@ -17,6 +17,11 @@ def digest(path):
 
 # Render only after checking both original records against the pinned MIT list.
 rows = audit.inspect_evidence()
+# The displayed corollary must be the full declaration from the standalone file.
+excerpt = Path('kernels.html').read_text().split('<code id="loebExcerpt">', 1)[1].split('</code>', 1)[0]
+corollary = Path('checks/Loeb.lean').read_text().split('theorem noSelfConsistency', 1)[1].split('#print Theory', 1)[0]
+if excerpt != 'theorem noSelfConsistency' + corollary.rstrip():
+    raise ValueError('The Löb corollary differs from the standalone Lean file')
 # The manual reproduction command must preserve the order of every exported root.
 command = Path('kernels.html').read_text().split('set -- Quot',1)[1].split('lake env leanexport',1)[0]
 roots = shlex.split(('Quot'+command).replace(chr(92)+chr(10), ' '))

@@ -1,0 +1,33 @@
+Lean (version 4.33.1, arm64-apple-darwin24.6.0, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release)
+structure Reflection.Theory (S : Type) : Type
+number of parameters: 1
+fields:
+  Reflection.Theory.proves : S → Prop
+  Reflection.Theory.imp : S → S → S
+  Reflection.Theory.box : S → S
+  Reflection.Theory.mp : ∀ {p q : S}, self.proves (self.imp p q) → self.proves p → self.proves q
+  Reflection.Theory.chain : ∀ {p q r : S},
+      self.proves (self.imp p q) → self.proves (self.imp q r) → self.proves (self.imp p r)
+  Reflection.Theory.applyUnder : ∀ {p q r : S},
+      self.proves (self.imp p (self.imp q r)) → self.proves (self.imp p q) → self.proves (self.imp p r)
+  Reflection.Theory.quoteProof : ∀ {p : S}, self.proves p → self.proves (self.box p)
+  Reflection.Theory.distribute : ∀ (p q : S),
+      self.proves (self.imp (self.box (self.imp p q)) (self.imp (self.box p) (self.box q)))
+  Reflection.Theory.quoteBox : ∀ (p : S), self.proves (self.imp (self.box p) (self.box (self.box p)))
+  Reflection.Theory.diagonal : ∀ (p : S),
+      ∃ d, self.proves (self.imp d (self.imp (self.box d) p)) ∧ self.proves (self.imp (self.imp (self.box d) p) d)
+constructor:
+  Reflection.Theory.mk {S : Type} (proves : S → Prop) (imp : S → S → S) (box : S → S)
+    (mp : ∀ {p q : S}, proves (imp p q) → proves p → proves q)
+    (chain : ∀ {p q r : S}, proves (imp p q) → proves (imp q r) → proves (imp p r))
+    (applyUnder : ∀ {p q r : S}, proves (imp p (imp q r)) → proves (imp p q) → proves (imp p r))
+    (quoteProof : ∀ {p : S}, proves p → proves (box p))
+    (distribute : ∀ (p q : S), proves (imp (box (imp p q)) (imp (box p) (box q))))
+    (quoteBox : ∀ (p : S), proves (imp (box p) (box (box p))))
+    (diagonal : ∀ (p : S), ∃ d, proves (imp d (imp (box d) p)) ∧ proves (imp (imp (box d) p) d)) : Theory S
+Reflection.loeb {S : Type} (T : Theory S) (p : S) (reflect : T.proves (T.imp (T.box p) p)) : T.proves p
+'Reflection.loeb' does not depend on any axioms
+Reflection.noSelfConsistency {S : Type} (T : Theory S) (bottom : S) (consistent : ¬T.proves bottom) :
+  ¬T.proves (T.imp (T.box bottom) bottom)
+'Reflection.noSelfConsistency' does not depend on any axioms
+replaying checks.Loeb with --fresh

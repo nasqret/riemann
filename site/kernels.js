@@ -104,3 +104,16 @@ field.addEventListener('change',()=>compare(field.files));
 picker.addEventListener('dragover',e=>{e.preventDefault();picker.classList.add('over')});
 picker.addEventListener('dragleave',()=>picker.classList.remove('over'));
 picker.addEventListener('drop',e=>{e.preventDefault();picker.classList.remove('over');compare(e.dataTransfer.files)});
+
+// Both examples are readable without scripting and in the printed guide.
+const choices=all('#reflectCases button');
+function chooseSentence(selected){
+  for(const button of choices){
+    const active=button===selected;
+    button.setAttribute('aria-pressed',String(active));
+    document.getElementById(button.getAttribute('aria-controls')).hidden=!active;
+  }
+}
+for(const button of choices)button.onclick=()=>chooseSentence(button);
+chooseSentence(choices[0]);
+one('#reflectCases').hidden=false;
