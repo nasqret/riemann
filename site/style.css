@@ -203,3 +203,13 @@ footer .brand{margin-right:auto;font-size:23px}
 .trustGuide:hover strong{text-decoration:underline}
 @media(min-width:721px) and (max-width:930px){.head:has(.auditNav){gap:14px}.head:has(.auditNav) nav{font-size:13px;gap:12px}.head:has(.auditNav) .brand{font-size:20px;gap:5px}}
 @media(max-width:720px){.head:has(.auditNav) nav{display:flex;margin-left:auto}.head:has(.auditNav) nav a:not(.auditNav){display:none}.head:has(.auditNav){gap:10px}.head:has(.auditNav) .button{display:none}.auditNav{font-size:13px;color:var(--blue)!important}.trustGuide{padding:20px}}
+
+.quest{text-align:center;padding:clamp(54px,7vw,100px) 0;border-bottom:1px solid var(--line);break-inside:avoid}
+.quest h2,.guide .quest h3{margin:0 0 24px;font:450 clamp(42px,5.6vw,78px)/1.07 var(--serif);letter-spacing:-.055em;text-wrap:balance}
+.quest em{color:var(--blue)}
+.quest p{max-width:640px;margin:12px auto;font-size:clamp(17px,1.45vw,20px);text-wrap:pretty}
+.quest .closing{margin:32px auto 0;color:var(--ink);font:500 clamp(22px,2.25vw,30px)/1.32 var(--serif);letter-spacing:-.03em;text-wrap:balance}
+.guide .quest{padding:42px 0 6px;margin-top:48px;border-top:1px solid var(--line);border-bottom:0;text-align:left}
+.guide .quest h3{font-size:clamp(36px,4vw,48px)}
+.guide .quest p{max-width:none;font-size:inherit;margin:18px 0}
+.guide .quest .closing{font-size:clamp(22px,2.2vw,27px);margin:28px 0 0}

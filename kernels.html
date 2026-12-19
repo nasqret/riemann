@@ -517,6 +517,12 @@ leanchecker --fresh --verbose checks.Loeb</code></pre>
 <p>For the published RH claim, start with the <a href="index.html#lean">exact statement</a>. The <a href="evidence/mit/compact-axioms.log">recorded proof</a> uses three axioms, <code>propext</code>, <code>Classical.choice</code> and <code>Quot.sound</code>. Inspect <a href="#trace">what they mean</a>, compare the challenge with the solution, then <a href="#replay">replay the exported terms and rebuild the source</a>. These checks can reduce reliance on an author, a historical log or a particular program.</p>
 <p>We can also study the checker itself. For instance, <a href="#foundations">con-leche’s model theorem</a> takes a suitable set theory as an explicit input. This is how a proof about a checker can coexist with Gödel’s limit. Separately, we still need evidence that the actual executable ran the intended algorithm on the right bytes. A compiler proof could connect a program to a model of its machine code. Whether the physical machine followed that model remains a separate question.</p>
 <p class="boundary"><strong>What a careful reader can conclude</strong> A proof of RH can be complete relative to stated foundations. You can demand the precise statement, proof terms, checking rules and reproducible evidence for each run. You still have to judge the foundations, the meaning of the statement and the reliability of the checks you choose to rely on.</p>
+<section class="quest" id="quest" aria-labelledby="questTitle">
+<h3 id="questTitle">Mathematics is a <em>quest.</em></h3>
+<p>Suppose an AI found a contradiction in ZFC, the usual axioms of set theory with choice. That discovery alone wouldn’t give us a nontrivial zero off the critical line. Could we still prove RH in a weaker, consistent theory?</p>
+<p>We can start with a smaller question today. The <a href="evidence/mit/compact-axioms.log">axiom report</a> tells us this proof uses the axiom of choice. Where does it enter the argument? Could we replace even one use of it with an explicit construction?</p>
+<p class="closing">Focus on the proof. Never stop working.</p>
+</section>
 <div class="sectionNav"><a href="#top">Return to guide ↑</a></div>
 </article>
 <div class="actions"><a class="button blue" href="index.html#reproduce">Get the audit kit ↓</a><a class="sourceLink" href="#top">Back to top ↑</a></div>
